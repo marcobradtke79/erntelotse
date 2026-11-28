@@ -1207,6 +1207,14 @@
 }
 
 /* Shape, move, rotate for the selected element, over the map */
+@media (min-width: 480px) {
+  /* At the bottom, so it does not cover the selected shape and its rotate handle */
+  .edit-bar {
+    top: auto;
+    bottom: var(--space-3);
+  }
+}
+
 .edit-bar .segmented button {
   gap: var(--space-1);
 }
@@ -1214,8 +1222,9 @@
 @media (max-width: 479px) {
   /* A small pill with icons only, so the selected element stays visible; the hint is in the panel */
   .edit-bar {
-    left: var(--space-3);
-    transform: none;
+    /* above the tool palette, clear of the shape and its rotate handle */
+    top: auto;
+    bottom: calc(var(--touch-target) + 4 * var(--space-3));
     width: auto;
     padding: 2px;
     border-radius: var(--radius-round);
@@ -1230,4 +1239,44 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* Rotate handle of the selected area: visible 32px inside a 36px touch area */
+.garden-map .map-rotate-handle {
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+
+.garden-map .map-rotate-handle:active {
+  cursor: grabbing;
+}
+
+.garden-map .map-rotate-handle span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--map-selected);
+  background: var(--color-surface);
+  color: var(--map-selected);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.garden-map .map-rotate-handle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.garden-map .map-rotate-stem {
+  stroke: var(--map-selected);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+  fill: none;
+}
+
+/* The angle while turning, above the handle */
+.map-measure-label.is-angle span {
+  transform: translate(-50%, calc(-100% - 22px));
 }

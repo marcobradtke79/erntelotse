@@ -13,7 +13,10 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { loadLeaflet } from '../../services/leaflet.js';
-import { createProjection, PLAN_ORIGIN, distance, centroid, edgeLengths, midpoint, polylineLength, bounds } from '../../logic/geometry.js';
+import {
+  createProjection, PLAN_ORIGIN, distance, centroid, edgeLengths, midpoint, polylineLength, bounds,
+  rotate, topEdge, rotationHandle, angleBetween, edgeAngle, snapAngle,
+} from '../../logic/geometry.js';
 import { ELEMENT_TYPES, DRAW_ORDER, normaliseGeometry, isUsablePolygon, elementsBounds, measure } from '../../logic/elements.js';
 import { visiblePlantings, normaliseShape } from '../../logic/plantings.js';
 import { plantById as getPlant, plantLabel } from '../../stores/catalog.js';
@@ -30,6 +33,10 @@ const GEOMAN_LANGUAGES = { en: 'en', de: 'de', fr: 'fr', es: 'es', pt: 'pt_pt' }
 const DRAW_SHAPES = { rectangle: 'Rectangle', polygon: 'Polygon', line: 'Line', measure: 'Line' };
 const MIN_LABEL_EDGE_PX = 48;
 const MIN_PLANT_RADIUS = 0.05;
+// Rotate handle: distance from the shape's edge, and the angles it catches with snapping on
+const HANDLE_OFFSET_PX = 34;
+const ROTATE_STEP = 15;
+const ROTATE_CATCH = 4;
 const PLANT_SPRITE = new URL('../../../assets/icons/plants/plants.svg', import.meta.url).href;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -110,6 +117,12 @@ export default {
     let itemGroup = null;
     let labelGroup = null;
     let measureGroup = null;
+    let handleGroup = null;
+    /** { id, edge } of the shape that has the rotate handle; `rotating` while it is dragged */
+    let handle = null;
+    let rotating = false;
+    /** The handle's edge survives the rebuild after a change, so it stays where it was let go */
+    let lastHandle = null;
     let drawLabel = null;
     let projection = createProjection(props.garden.location ?? PLAN_ORIGIN);
     let projectionKey = JSON.stringify(props.garden.location);
@@ -237,6 +250,7 @@ export default {
       layer.on('pm:change pm:markerdrag pm:drag pm:rotate', () => {
         moveTooltip();
         updateMeasureLabels(item.id);
+        if (!rotating) placeHandle();
       });
       layer.on('pm:edit pm:dragend pm:rotateend', () => {
         moveTooltip();
@@ -310,6 +324,9 @@ export default {
         layer.pm?.disableLayerDrag?.();
         if (layer.pm?.rotateEnabled?.()) layer.pm.disableRotate();
       }
+      handleGroup?.clearLayers();
+      handle = null;
+      rotating = false;
       editedId = null;
     }
 
@@ -337,6 +354,76 @@ export default {
         }
       }
       updateMeasureLabels(id);
+      // Areas get a handle to turn them, next to the corner points (not while moving)
+      if (item.editable && item.geometry.kind === 'polygon' && props.editMode !== 'move') {
+        const kept = lastHandle?.id === id && lastHandle.edge < item.geometry.points.length;
+        handle = { id, edge: kept ? lastHandle.edge : topEdge(item.geometry.points) };
+        lastHandle = handle;
+        placeHandle();
+      }
+    }
+
+    // --- Rotate handle -------------------------------------------------------
+
+    function handleIcon() {
+      const html = document.createElement('span');
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'icon');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS(SVG_NS, 'use');
+      use.setAttribute('href', `${UI_SPRITE}#rotate`);
+      svg.append(use);
+      html.append(svg);
+      return L.divIcon({ className: 'map-rotate-handle', html, iconSize: [36, 36], iconAnchor: [18, 18] });
+    }
+
+    /** Draws the handle for the selected area at its place for the current shape and zoom. */
+    function placeHandle() {
+      if (!map || !handle) return;
+      const entry = entries.get(handle.id);
+      handleGroup.clearLayers();
+      if (!entry) return;
+      const { layer } = entry;
+      const { id, edge } = handle;
+      const start = geometryFromLayer(layer, entry.item.geometry).points;
+      if (edge >= start.length) return;
+      const center = centroid(start);
+      const place = rotationHandle(start, HANDLE_OFFSET_PX * metresPerPixel(), edge);
+      const stem = L.polyline([toLatLng(place.anchor), toLatLng(place.at)], { className: 'map-rotate-stem', interactive: false, pmIgnore: true, snapIgnore: true });
+      const marker = L.marker(toLatLng(place.at), {
+        icon: handleIcon(), draggable: true, keyboard: false, pmIgnore: true, snapIgnore: true,
+        title: t('map.rotateHandle'), alt: t('map.rotateHandle'), zIndexOffset: 1000,
+      });
+      let angleLabel = null;
+      marker.on('dragstart', () => {
+        rotating = true;
+        // Geoman's corner points would stay behind; they come back when the shape is rebuilt
+        layer.pm.disable();
+        if (layer.pm.rotateEnabled?.()) layer.pm.disableRotate();
+      });
+      marker.on('drag', () => {
+        const pointer = toPoint(marker.getLatLng());
+        let degrees = angleBetween(center, place.at, pointer);
+        if (props.snapping) {
+          const base = edgeAngle(start);
+          degrees = snapAngle(base + degrees, ROTATE_STEP, ROTATE_CATCH) - base;
+        }
+        const points = rotate(start, degrees, center);
+        layer.setLatLngs(toLatLngs(points));
+        stem.setLatLngs([toLatLng(midpoint(points[edge], points[(edge + 1) % points.length])), marker.getLatLng()]);
+        layer.fire('pm:rotate'); // name label and measure labels follow
+        if (angleLabel) handleGroup.removeLayer(angleLabel);
+        angleLabel = label(marker.getLatLng(), `${Math.round(degrees)}°`, 'map-measure-label is-angle');
+        handleGroup.addLayer(angleLabel);
+      });
+      marker.on('dragend', () => {
+        rotating = false;
+        commit(id);
+        // Unchanged or refused: the stored shape and its corner points come back
+        if (entries.get(id)?.layer === layer) refresh(id);
+      });
+      handleGroup.addLayer(stem);
+      handleGroup.addLayer(marker);
     }
 
     function commit(id) {
@@ -626,6 +713,7 @@ export default {
       itemGroup = L.featureGroup().addTo(map);
       measureGroup = L.layerGroup().addTo(map);
       labelGroup = L.layerGroup().addTo(map);
+      handleGroup = L.layerGroup().addTo(map);
       map.pm.setGlobalOptions({ snappable: props.snapping, snapDistance: 16 });
 
       map.on('pm:create', onCreate);
@@ -643,6 +731,7 @@ export default {
       map.on('zoomend', () => {
         restyleAll();
         updateMeasureLabels(editedId);
+        if (!rotating) placeHandle();
       });
 
       applyControls();

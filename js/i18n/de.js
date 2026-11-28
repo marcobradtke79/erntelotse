@@ -220,6 +220,7 @@ export default {
     zoomOut: 'Verkleinern',
     loadFailed: 'Die Karte konnte nicht geladen werden. Bitte lade die Seite neu.',
     fit: 'Ganzen Garten zeigen',
+    rotateHandle: 'Zum Drehen ziehen',
     undo: 'Rückgängig',
     redo: 'Wiederholen',
     parcelExists: 'Dein Garten hat schon ein Grundstück. Es ist jetzt ausgewählt, du kannst es ändern.',

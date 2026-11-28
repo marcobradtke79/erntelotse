@@ -220,6 +220,7 @@ export default {
     zoomOut: 'Alejar',
     loadFailed: 'No se ha podido cargar el mapa. Vuelve a cargar la página.',
     fit: 'Mostrar todo el jardín',
+    rotateHandle: 'Arrastra para girar',
     undo: 'Deshacer',
     redo: 'Rehacer',
     parcelExists: 'Tu jardín ya tiene una parcela. Ahora está seleccionada para que puedas cambiarla.',

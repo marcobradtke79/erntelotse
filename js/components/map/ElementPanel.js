@@ -36,7 +36,12 @@ export default {
 
     const kind = computed(() => props.element.geometry.kind);
     const result = computed(() => measure(props.element));
-    const rect = computed(() => (kind.value === 'polygon' ? result.value.rectangle : null));
+    // Corners are stored to the millimetre, so a turned rectangle measures e.g. 6.001 m: show centimetres
+    const cm = (value) => Math.round(value * 100) / 100;
+    const rect = computed(() => {
+      const found = kind.value === 'polygon' ? result.value.rectangle : null;
+      return found ? { ...found, width: cm(found.width), depth: cm(found.depth) } : null;
+    });
     const title = computed(() => elementName(props.element, t));
     const length = (value) => formatLength(value, props.units, locale.value);
     const area = (value) => formatArea(value, props.units, locale.value);

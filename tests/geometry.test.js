@@ -1,7 +1,7 @@
 import { describe, test, expect } from './harness.js';
 import {
   createProjection, metresPerDegree, polygonArea, edgeLengths, perimeter, polylineLength, centroid,
-  rotate, rectangle, asRectangle, resizeRectangle, pointInPolygon, polygonsOverlap, selfIntersects,
+  rotate, rectangle, asRectangle, topEdge, rotationHandle, angleBetween, edgeAngle, snapAngle, resizeRectangle, pointInPolygon, polygonsOverlap, selfIntersects,
   segmentsIntersect, signedArea, roundPoints, translate, polygonInsidePolygon, isConvex, clipPolygonConvex,
   distanceToSegment, pointInOrOnPolygon, rigidTransform, applyRigid,
 } from '../js/logic/geometry.js';
@@ -166,4 +166,38 @@ describe('rigid transforms', () => {
 
 test('roundPoints to millimetres', () => {
   expect(roundPoints([[1.23456, -0.0004]])).toEqual([[1.235, -0]]);
+});
+
+describe('rotate handle', () => {
+  const upright = rectangle([0, 0], 4, 2); // corners around the origin
+  test('the handle sits outside the top edge, on the line from the centre', () => {
+    const edge = topEdge(upright);
+    const { anchor, at } = rotationHandle(upright, 1, edge);
+    expect(anchor[0]).toBeCloseTo(0);
+    expect(anchor[1]).toBeCloseTo(1);
+    expect(at[0]).toBeCloseTo(0);
+    expect(at[1]).toBeCloseTo(2);
+  });
+  test('it travels with a turned shape', () => {
+    const edge = topEdge(upright);
+    const { at } = rotationHandle(rotate(upright, 90, [0, 0]), 1, edge);
+    expect(at[0]).toBeCloseTo(-2);
+    expect(at[1]).toBeCloseTo(0);
+  });
+  test('angles are counter-clockwise and stay within half a turn', () => {
+    expect(angleBetween([0, 0], [1, 0], [0, 1])).toBeCloseTo(90);
+    expect(angleBetween([0, 0], [0, 1], [1, 0])).toBeCloseTo(-90);
+    expect(angleBetween([1, 1], [2, 1], [0, 1])).toBeCloseTo(180);
+    expect(angleBetween([0, 0], [-1, 0.01], [-1, -0.01]) > 0).toBeTruthy();
+  });
+  test('rotating by the measured angle moves the handle onto the pointer direction', () => {
+    const turned = rotate(upright, angleBetween([0, 0], [0, 2], [2, 2]), [0, 0]);
+    expect(asRectangle(turned).rotation).toBeCloseTo(-45 + 90); // 45° clockwise reads as 45 with width and depth swapped
+    expect(edgeAngle(rotate(upright, 30, [0, 0])) - edgeAngle(upright)).toBeCloseTo(30);
+  });
+  test('snapping catches only near a step', () => {
+    expect(snapAngle(43, 15, 4)).toBe(45);
+    expect(snapAngle(-2, 15, 4) === 0).toBeTruthy();
+    expect(snapAngle(38, 15, 4)).toBe(38);
+  });
 });

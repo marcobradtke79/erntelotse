@@ -220,6 +220,7 @@ export default {
     zoomOut: 'Afastar',
     loadFailed: 'Não foi possível carregar o mapa. Recarregue a página.',
     fit: 'Mostrar o jardim inteiro',
+    rotateHandle: 'Arraste para rodar',
     undo: 'Desfazer',
     redo: 'Refazer',
     parcelExists: 'O seu jardim já tem um terreno. Está agora selecionado para o poder alterar.',

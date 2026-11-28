@@ -120,6 +120,50 @@ export function rotate(points, degrees, [cx, cy]) {
   });
 }
 
+/** Index of the edge whose midpoint lies furthest up (largest y); edge i runs from point i to i + 1. */
+export function topEdge(points) {
+  let best = 0;
+  let top = -Infinity;
+  points.forEach((point, i) => {
+    const y = (point[1] + points[(i + 1) % points.length][1]) / 2;
+    if (y > top + 1e-9) {
+      top = y;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/**
+ * Where a rotate handle sits: `anchor` is the midpoint of edge `edge`, `at` lies `offset`
+ * metres further out on the line from the centroid through the anchor.
+ */
+export function rotationHandle(points, offset, edge = 0) {
+  const anchor = midpoint(points[edge], points[(edge + 1) % points.length]);
+  const [cx, cy] = centroid(points);
+  const dx = anchor[0] - cx;
+  const dy = anchor[1] - cy;
+  const length = Math.hypot(dx, dy) || 1;
+  return { anchor, at: [anchor[0] + (dx / length) * offset, anchor[1] + (dy / length) * offset] };
+}
+
+/** Angle in degrees, counter-clockwise, from the direction center → from to center → to; in (-180, 180]. */
+export function angleBetween([cx, cy], from, to) {
+  const degrees = (Math.atan2(to[1] - cy, to[0] - cx) - Math.atan2(from[1] - cy, from[0] - cx)) / DEG;
+  return degrees > 180 ? degrees - 360 : degrees <= -180 ? degrees + 360 : degrees;
+}
+
+/** Direction of the polygon's first edge in degrees (counter-clockwise from the x axis). */
+export function edgeAngle(points) {
+  return Math.atan2(points[1][1] - points[0][1], points[1][0] - points[0][0]) / DEG;
+}
+
+/** The nearest multiple of `step` if `degrees` is within `tolerance` of it, else `degrees`. */
+export function snapAngle(degrees, step, tolerance) {
+  const nearest = Math.round(degrees / step) * step;
+  return Math.abs(degrees - nearest) <= tolerance ? nearest : degrees;
+}
+
 /**
  * Rectangle with its centre, width (along the rotated x axis), depth and
  * rotation in degrees (counter-clockwise). Points are counter-clockwise.

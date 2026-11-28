@@ -220,6 +220,7 @@ export default {
     zoomOut: 'Zoom out',
     loadFailed: 'The map could not be loaded. Please reload the page.',
     fit: 'Show the whole garden',
+    rotateHandle: 'Drag to rotate',
     undo: 'Undo',
     redo: 'Redo',
     parcelExists: 'Your garden already has a parcel. It is selected now, so you can change it.',

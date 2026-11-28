@@ -220,6 +220,7 @@ export default {
     zoomOut: 'Dézoomer',
     loadFailed: 'La carte n’a pas pu être chargée. Recharge la page.',
     fit: 'Afficher tout le jardin',
+    rotateHandle: 'Faire glisser pour tourner',
     undo: 'Annuler',
     redo: 'Rétablir',
     parcelExists: 'Ton jardin a déjà un terrain. Il est maintenant sélectionné, tu peux le modifier.',
