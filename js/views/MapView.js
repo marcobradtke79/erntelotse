@@ -1,3 +1,5 @@
+import { aerialSourceFor } from '../logic/aerial.js';
+import { AERIAL_SOURCES } from '../data/aerialSources.js';
 import { ref, computed, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
@@ -63,10 +65,13 @@ export default {
     const panelCollapsed = ref(false);
 
     const hasLocation = computed(() => Boolean(garden.value?.location));
+    /** Open aerial photos exist only for some regions (js/data/aerialSources.js) */
+    const aerialSource = computed(() => aerialSourceFor(garden.value?.location ?? null, AERIAL_SOURCES));
     const background = computed(() => {
       if (!network.online) return 'plan';
       if (locating.value) return 'street';
-      return hasLocation.value ? chosenBackground.value : 'plan';
+      if (!hasLocation.value) return 'plan';
+      return chosenBackground.value === 'aerial' && !aerialSource.value ? 'street' : chosenBackground.value;
     });
     const selected = computed(() => garden.value?.elements.find((element) => element.id === selectedId.value) ?? null);
     const hasParcel = computed(() => garden.value?.elements.some((element) => element.type === 'parcel') ?? false);
@@ -316,7 +321,7 @@ export default {
     });
 
     return {
-      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground,
+      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground, aerialSource,
       locating, hasLocation, hasParcel, activeToolName, drawHint, canFinish, measured, measuredText, addOpen, panelCollapsed,
       pick, setShape, onCreate, onDrawEnd, onSelect, addBySize, remove, startLocating, confirmLocation, cancelLocating,
       removeLocation, undo, redo, ELEMENT_TOOLS, MORE_ELEMENT_TOOLS,
@@ -339,6 +344,7 @@ export default {
           ref="mapRef"
           :garden="garden"
           :background="background"
+          :aerial="aerialSource"
           :tool="tool"
           :selected-id="selectedId"
           :edit-mode="editMode"
@@ -360,6 +366,7 @@ export default {
         <div class="map-topbar" v-if="!locating">
           <div class="segmented" role="group" :aria-label="t('map.background.label')" v-if="hasLocation">
             <button type="button" :aria-pressed="background === 'street' ? 'true' : 'false'" :disabled="!network.online" :title="network.online ? null : t('map.background.offline')" @click="chosenBackground = 'street'">{{ t('map.background.street') }}</button>
+            <button v-if="aerialSource" type="button" :aria-pressed="background === 'aerial' ? 'true' : 'false'" :disabled="!network.online" :title="network.online ? null : t('map.background.offline')" @click="chosenBackground = 'aerial'">{{ t('map.background.aerial') }}</button>
             <button type="button" :aria-pressed="background === 'plan' ? 'true' : 'false'" @click="chosenBackground = 'plan'">{{ t('map.background.plan') }}</button>
           </div>
           <button type="button" class="map-button" :title="t(hasLocation ? 'map.location.change' : 'map.location.set')" @click="startLocating">
@@ -410,6 +417,8 @@ export default {
             :step="step"
             :units="settings.units"
             :online="network.online"
+            :aerial="Boolean(aerialSource) && network.online ? (background === 'aerial' ? 'on' : 'off') : null"
+            @aerial="chosenBackground = $event ? 'aerial' : 'street'"
             :active-tool="tool?.type ?? null"
             :active-draw="tool?.draw ?? null"
             @step="goStep"

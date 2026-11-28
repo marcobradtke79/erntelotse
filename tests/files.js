@@ -22,4 +22,5 @@ export const TEST_FILES = [
   'gantt.test.js',
   'seeds.test.js',
   'provider.test.js',
+  'aerial.test.js',
 ];

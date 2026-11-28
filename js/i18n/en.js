@@ -38,7 +38,7 @@ export default {
     noteTitle: 'Good to know',
     notes: {
       languages: 'Erntelotse is available in English, German, French, Spanish and Portuguese.',
-      services: 'The street map comes from OpenStreetMap and the forecast from Open-Meteo. Only these need an internet connection.',
+      services: 'The street map comes from OpenStreetMap, aerial photos (North Rhine-Westphalia only) from Geobasis NRW and the forecast from Open-Meteo. Only these need an internet connection.',
       guidance: 'Dates and hints are guidance for a temperate climate. Your soil, your weather and your experience come first.',
     },
     start: 'Create your first garden',
@@ -70,8 +70,9 @@ export default {
       hostingTitle: 'Hosting',
       hostingText: 'The app is delivered by GitHub Pages, a service of GitHub, Inc., USA. When you open it, GitHub receives your IP address, the time and technical details of your browser and may store them in log files, also in the USA. This is technically necessary to deliver the app; the legal basis is Art. 6 (1) (f) GDPR. The provider of Erntelotse has no access to these log files.',
       servicesTitle: 'External services',
-      servicesIntro: 'Three functions fetch data from other providers. Each of them receives your IP address with the request. The legal basis is Art. 6 (1) (f) GDPR: the interest in showing a map, finding a place and showing the weather.',
+      servicesIntro: 'Four functions fetch data from other providers. Each of them receives your IP address with the request. The legal basis is Art. 6 (1) (f) GDPR: the interest in showing a map, finding a place and showing the weather.',
       osm: 'Street map: map images come from the OpenStreetMap Foundation, United Kingdom, while the street map is shown. The request reveals which part of the map you look at. With the plain grid no map images are loaded.',
+      aerial: 'Aerial photo: for gardens in North Rhine-Westphalia you can show official aerial photos. They come from Geobasis NRW (Bezirksregierung Köln, Germany), only while you have chosen this background. The request reveals which part of the map you look at.',
       nominatim: 'Place search: the text you search for is sent to the Nominatim service of the OpenStreetMap Foundation, only when you start the search.',
       weather: 'Weather: the position of your garden, rounded to about 1 km, is sent to Open-Meteo, Switzerland, to fetch the forecast. You can switch the weather off in the settings.',
       rightsTitle: 'Your rights',
@@ -195,7 +196,7 @@ export default {
     privacy: {
       title: 'Privacy',
       text: 'Erntelotse has no account and no server. Your gardens stay in this browser unless you export them.',
-      requests: 'Only three services are contacted, and only when you use them: OpenStreetMap for the street map, Nominatim (OpenStreetMap) for the place search, and Open-Meteo for the weather, which receives your garden’s position rounded to about 1 km. Like every website, they see your IP address.',
+      requests: 'Only four services are contacted, and only when you use them: OpenStreetMap for the street map, Geobasis NRW for the aerial photo, Nominatim (OpenStreetMap) for the place search, and Open-Meteo for the weather, which receives your garden’s position rounded to about 1 km. Like every website, they see your IP address.',
     },
   },
   elements: {
@@ -235,7 +236,8 @@ export default {
       label: 'Background',
       street: 'Street map',
       plan: 'Grid',
-      offline: 'The street map needs an internet connection',
+      aerial: 'Aerial photo',
+      offline: 'The street map and the aerial photo need an internet connection',
     },
     draw: {
       rectangle: 'Tap one corner, then the opposite corner.',
@@ -1055,7 +1057,8 @@ export default {
       offline: 'You can place the garden later, or plan it on the grid.',
     },
     boundary: {
-      textMap: 'Trace the boundary of your plot on the street map: click its corners, or drag a rectangle.',
+      textMap: 'Trace the boundary of your plot on the map: click its corners, or drag a rectangle.',
+      aerial: 'Show the aerial photo for tracing',
       textGrid: 'Draw the boundary of your plot on the grid, or enter its size.',
       drawn: 'Boundary drawn: {area}',
       edit: 'Edit outline',

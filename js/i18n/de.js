@@ -38,7 +38,7 @@ export default {
     noteTitle: 'Gut zu wissen',
     notes: {
       languages: 'Erntelotse gibt es auf Englisch, Deutsch, Französisch, Spanisch und Portugiesisch.',
-      services: 'Die Straßenkarte kommt von OpenStreetMap, die Vorhersage von Open-Meteo. Nur dafür ist eine Internetverbindung nötig.',
+      services: 'Die Straßenkarte kommt von OpenStreetMap, Luftbilder (nur Nordrhein-Westfalen) von Geobasis NRW und die Vorhersage von Open-Meteo. Nur dafür ist eine Internetverbindung nötig.',
       guidance: 'Termine und Hinweise sind Richtwerte für gemäßigtes Klima. Dein Boden, dein Wetter und deine Erfahrung gehen vor.',
     },
     start: 'Ersten Garten anlegen',
@@ -70,8 +70,9 @@ export default {
       hostingTitle: 'Hosting',
       hostingText: 'Die App wird über GitHub Pages ausgeliefert, einen Dienst der GitHub, Inc., USA. Beim Aufruf erhält GitHub deine IP-Adresse, den Zeitpunkt und technische Angaben deines Browsers und kann sie in Protokolldateien speichern, auch in den USA. Das ist technisch nötig, um die App auszuliefern; Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Der Anbieter von Erntelotse hat keinen Zugriff auf diese Protokolldateien.',
       servicesTitle: 'Externe Dienste',
-      servicesIntro: 'Drei Funktionen holen Daten von anderen Anbietern. Jeder von ihnen erhält mit der Anfrage deine IP-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: das Interesse, eine Karte anzuzeigen, einen Ort zu finden und das Wetter anzuzeigen.',
+      servicesIntro: 'Vier Funktionen holen Daten von anderen Anbietern. Jeder von ihnen erhält mit der Anfrage deine IP-Adresse. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: das Interesse, eine Karte anzuzeigen, einen Ort zu finden und das Wetter anzuzeigen.',
       osm: 'Straßenkarte: Die Kartenbilder kommen von der OpenStreetMap Foundation, Vereinigtes Königreich, solange die Straßenkarte angezeigt wird. Die Anfrage zeigt, welchen Kartenausschnitt du ansiehst. Beim einfachen Raster werden keine Kartenbilder geladen.',
+      aerial: 'Luftbild: Für Gärten in Nordrhein-Westfalen kannst du amtliche Luftbilder anzeigen. Sie kommen von Geobasis NRW (Bezirksregierung Köln, Deutschland), und zwar nur, solange du diesen Hintergrund gewählt hast. Die Anfrage zeigt, welchen Kartenausschnitt du ansiehst.',
       nominatim: 'Ortssuche: Der Suchtext wird an den Dienst Nominatim der OpenStreetMap Foundation gesendet, und zwar erst, wenn du die Suche startest.',
       weather: 'Wetter: Die Position deines Gartens wird auf etwa 1 km gerundet an Open-Meteo, Schweiz, gesendet, um die Vorhersage abzurufen. Du kannst das Wetter in den Einstellungen ausschalten.',
       rightsTitle: 'Deine Rechte',
@@ -195,7 +196,7 @@ export default {
     privacy: {
       title: 'Datenschutz',
       text: 'Erntelotse hat kein Konto und keinen Server. Deine Gärten bleiben in diesem Browser, solange du sie nicht exportierst.',
-      requests: 'Nur drei Dienste werden kontaktiert, und nur wenn du sie nutzt: OpenStreetMap für die Straßenkarte, Nominatim (OpenStreetMap) für die Ortssuche und Open-Meteo für das Wetter, das dafür die Lage deines Gartens auf etwa 1 km gerundet erhält. Wie jede Website sehen sie deine IP-Adresse.',
+      requests: 'Nur vier Dienste werden kontaktiert, und nur wenn du sie nutzt: OpenStreetMap für die Straßenkarte, Geobasis NRW für das Luftbild, Nominatim (OpenStreetMap) für die Ortssuche und Open-Meteo für das Wetter, das dafür die Lage deines Gartens auf etwa 1 km gerundet erhält. Wie jede Website sehen sie deine IP-Adresse.',
     },
   },
   elements: {
@@ -235,7 +236,8 @@ export default {
       label: 'Hintergrund',
       street: 'Straßenkarte',
       plan: 'Raster',
-      offline: 'Die Straßenkarte braucht eine Internetverbindung',
+      aerial: 'Luftbild',
+      offline: 'Straßenkarte und Luftbild brauchen eine Internetverbindung',
     },
     draw: {
       rectangle: 'Tippe auf eine Ecke, dann auf die gegenüberliegende Ecke.',
@@ -1055,7 +1057,8 @@ export default {
       offline: 'Du kannst den Garten später platzieren oder ihn auf dem Raster planen.',
     },
     boundary: {
-      textMap: 'Zeichne die Grenze deines Grundstücks auf der Straßenkarte nach: Klicke die Ecken an oder ziehe ein Rechteck auf.',
+      textMap: 'Zeichne die Grenze deines Grundstücks auf der Karte nach: Klicke die Ecken an oder ziehe ein Rechteck auf.',
+      aerial: 'Luftbild zum Nachzeichnen anzeigen',
       textGrid: 'Zeichne die Grenze deines Grundstücks auf dem Raster oder gib seine Größe ein.',
       drawn: 'Grenze gezeichnet: {area}',
       edit: 'Umriss bearbeiten',

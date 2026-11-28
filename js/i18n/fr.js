@@ -38,7 +38,7 @@ export default {
     noteTitle: 'Bon à savoir',
     notes: {
       languages: 'Erntelotse existe en anglais, allemand, français, espagnol et portugais.',
-      services: 'La carte vient d’OpenStreetMap et les prévisions d’Open-Meteo. Seuls ces services nécessitent une connexion internet.',
+      services: 'La carte vient d’OpenStreetMap, les photos aériennes (Rhénanie-du-Nord-Westphalie uniquement) de Geobasis NRW et les prévisions d’Open-Meteo. Seuls ces services nécessitent une connexion internet.',
       guidance: 'Les dates et les conseils sont des repères pour un climat tempéré. Ton sol, ta météo et ton expérience passent avant.',
     },
     start: 'Créer ton premier jardin',
@@ -70,8 +70,9 @@ export default {
       hostingTitle: 'Hébergement',
       hostingText: 'L’application est fournie par GitHub Pages, un service de GitHub, Inc., États-Unis. Lorsque tu l’ouvres, GitHub reçoit ton adresse IP, l’heure et des informations techniques sur ton navigateur et peut les enregistrer dans des fichiers journaux, y compris aux États-Unis. C’est techniquement nécessaire pour fournir l’application ; la base juridique est l’art. 6, par. 1, point f) du RGPD. L’éditeur d’Erntelotse n’a pas accès à ces fichiers journaux.',
       servicesTitle: 'Services externes',
-      servicesIntro: 'Trois fonctions récupèrent des données auprès d’autres fournisseurs. Chacun reçoit ton adresse IP avec la requête. La base juridique est l’art. 6, par. 1, point f) du RGPD : l’intérêt d’afficher une carte, de trouver un lieu et d’afficher la météo.',
+      servicesIntro: 'Quatre fonctions récupèrent des données auprès d’autres fournisseurs. Chacun reçoit ton adresse IP avec la requête. La base juridique est l’art. 6, par. 1, point f) du RGPD : l’intérêt d’afficher une carte, de trouver un lieu et d’afficher la météo.',
       osm: 'Carte : les images de la carte proviennent de l’OpenStreetMap Foundation, Royaume-Uni, tant que la carte est affichée. La requête révèle la partie de la carte que tu regardes. Avec la simple grille, aucune image de carte n’est chargée.',
+      aerial: 'Photo aérienne : pour les jardins en Rhénanie-du-Nord-Westphalie, tu peux afficher des photos aériennes officielles. Elles proviennent de Geobasis NRW (Bezirksregierung Köln, Allemagne), uniquement tant que tu as choisi ce fond. La requête révèle la partie de la carte que tu regardes.',
       nominatim: 'Recherche de lieu : le texte recherché est envoyé au service Nominatim de l’OpenStreetMap Foundation, uniquement lorsque tu lances la recherche.',
       weather: 'Météo : la position de ton jardin, arrondie à environ 1 km, est envoyée à Open-Meteo, Suisse, pour obtenir les prévisions. Tu peux désactiver la météo dans les réglages.',
       rightsTitle: 'Tes droits',
@@ -195,7 +196,7 @@ export default {
     privacy: {
       title: 'Confidentialité',
       text: 'Erntelotse n’a ni compte ni serveur. Tes jardins restent dans ce navigateur tant que tu ne les exportes pas.',
-      requests: 'Seuls trois services sont contactés, et uniquement quand tu les utilises : OpenStreetMap pour le plan des rues, Nominatim (OpenStreetMap) pour la recherche de lieu et Open-Meteo pour la météo, qui reçoit la position de ton jardin arrondie à environ 1 km. Comme tout site web, ils voient ton adresse IP.',
+      requests: 'Seuls quatre services sont contactés, et uniquement quand tu les utilises : OpenStreetMap pour le plan des rues, Geobasis NRW pour la photo aérienne, Nominatim (OpenStreetMap) pour la recherche de lieu et Open-Meteo pour la météo, qui reçoit la position de ton jardin arrondie à environ 1 km. Comme tout site web, ils voient ton adresse IP.',
     },
   },
   elements: {
@@ -235,7 +236,8 @@ export default {
       label: 'Fond',
       street: 'Plan des rues',
       plan: 'Grille',
-      offline: 'Le plan des rues nécessite une connexion internet',
+      aerial: 'Photo aérienne',
+      offline: 'Le plan des rues et la photo aérienne nécessitent une connexion internet',
     },
     draw: {
       rectangle: 'Touche un coin, puis le coin opposé.',
@@ -1055,7 +1057,8 @@ export default {
       offline: 'Tu peux placer le jardin plus tard, ou le planifier sur la grille.',
     },
     boundary: {
-      textMap: 'Trace la limite de ton terrain sur le plan des rues : clique sur ses coins, ou tire un rectangle.',
+      textMap: 'Trace la limite de ton terrain sur la carte : clique sur ses coins, ou tire un rectangle.',
+      aerial: 'Afficher la photo aérienne pour décalquer',
       textGrid: 'Dessine la limite de ton terrain sur la grille, ou saisis ses dimensions.',
       drawn: 'Limite tracée : {area}',
       edit: 'Modifier le contour',

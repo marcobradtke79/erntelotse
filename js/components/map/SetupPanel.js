@@ -26,11 +26,13 @@ export default {
     step: { type: String, required: true },
     units: { type: String, default: 'metric' },
     online: { type: Boolean, default: true },
+    /** Aerial photo background: 'on' | 'off', or null where there is none */
+    aerial: { type: String, default: null },
     /** Element type of the active drawing tool, or null */
     activeTool: { type: String, default: null },
     activeDraw: { type: String, default: null },
   },
-  emits: ['step', 'draw', 'add-by-size', 'select', 'redraw-parcel', 'finish', 'close', 'fly', 'confirm-location', 'skip-location', 'remove-location'],
+  emits: ['aerial', 'step', 'draw', 'add-by-size', 'select', 'redraw-parcel', 'finish', 'close', 'fly', 'confirm-location', 'skip-location', 'remove-location'],
   setup(props, { emit }) {
     const { t, locale } = useI18n();
     const index = computed(() => SETUP_STEPS.indexOf(props.step));
@@ -85,6 +87,10 @@ export default {
       <!-- 2 Boundary -->
       <template v-else-if="step === 'boundary'">
         <p>{{ t(garden.location ? 'setup.boundary.textMap' : 'setup.boundary.textGrid') }}</p>
+        <label v-if="aerial" class="checkbox-row">
+          <input type="checkbox" :checked="aerial === 'on'" @change="$emit('aerial', $event.target.checked)" />
+          <span>{{ t('setup.boundary.aerial') }}</span>
+        </label>
         <template v-if="parcel">
           <p class="setup-result"><AppIcon name="check" /><span>{{ t('setup.boundary.drawn', { area: parcelArea }) }}</span></p>
           <div class="btn-row">

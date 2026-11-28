@@ -13,4 +13,4 @@ export const PROVIDER = {
 };
 
 /** Date (ISO) of the current privacy notice */
-export const PRIVACY_DATE = '2026-11-24';
+export const PRIVACY_DATE = '2026-11-28';

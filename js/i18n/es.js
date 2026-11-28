@@ -38,7 +38,7 @@ export default {
     noteTitle: 'Conviene saber',
     notes: {
       languages: 'Erntelotse está disponible en inglés, alemán, francés, español y portugués.',
-      services: 'El mapa procede de OpenStreetMap y la previsión de Open-Meteo. Solo eso necesita conexión a internet.',
+      services: 'El mapa procede de OpenStreetMap, las fotos aéreas (solo Renania del Norte-Westfalia) de Geobasis NRW y la previsión de Open-Meteo. Solo eso necesita conexión a internet.',
       guidance: 'Las fechas y los consejos son orientativos para un clima templado. Tu suelo, tu tiempo y tu experiencia van primero.',
     },
     start: 'Crear tu primer jardín',
@@ -70,8 +70,9 @@ export default {
       hostingTitle: 'Alojamiento',
       hostingText: 'La aplicación se sirve mediante GitHub Pages, un servicio de GitHub, Inc., EE. UU. Al abrirla, GitHub recibe tu dirección IP, la hora y datos técnicos de tu navegador y puede guardarlos en archivos de registro, también en EE. UU. Esto es técnicamente necesario para servir la aplicación; la base jurídica es el art. 6, apdo. 1, letra f), del RGPD. El proveedor de Erntelotse no tiene acceso a esos registros.',
       servicesTitle: 'Servicios externos',
-      servicesIntro: 'Tres funciones obtienen datos de otros proveedores. Cada uno recibe tu dirección IP con la solicitud. La base jurídica es el art. 6, apdo. 1, letra f), del RGPD: el interés en mostrar un mapa, encontrar un lugar y mostrar el tiempo.',
+      servicesIntro: 'Cuatro funciones obtienen datos de otros proveedores. Cada uno recibe tu dirección IP con la solicitud. La base jurídica es el art. 6, apdo. 1, letra f), del RGPD: el interés en mostrar un mapa, encontrar un lugar y mostrar el tiempo.',
       osm: 'Mapa: las imágenes del mapa proceden de la OpenStreetMap Foundation, Reino Unido, mientras se muestra el mapa. La solicitud revela qué parte del mapa estás viendo. Con la cuadrícula sencilla no se cargan imágenes del mapa.',
+      aerial: 'Foto aérea: para los jardines de Renania del Norte-Westfalia puedes mostrar fotos aéreas oficiales. Proceden de Geobasis NRW (Bezirksregierung Köln, Alemania), solo mientras tengas elegido este fondo. La solicitud revela qué parte del mapa estás viendo.',
       nominatim: 'Búsqueda de lugares: el texto que buscas se envía al servicio Nominatim de la OpenStreetMap Foundation, solo cuando inicias la búsqueda.',
       weather: 'Tiempo: la posición de tu jardín, redondeada a aproximadamente 1 km, se envía a Open-Meteo, Suiza, para obtener la previsión. Puedes desactivar el tiempo en los ajustes.',
       rightsTitle: 'Tus derechos',
@@ -195,7 +196,7 @@ export default {
     privacy: {
       title: 'Privacidad',
       text: 'Erntelotse no tiene cuenta ni servidor. Tus jardines se quedan en este navegador mientras no los exportes.',
-      requests: 'Solo se contactan tres servicios, y solo cuando los usas: OpenStreetMap para el mapa de calles, Nominatim (OpenStreetMap) para buscar lugares y Open-Meteo para el tiempo, que recibe la posición de tu jardín redondeada a 1 km aproximadamente. Como cualquier sitio web, ven tu dirección IP.',
+      requests: 'Solo se contactan cuatro servicios, y solo cuando los usas: OpenStreetMap para el mapa de calles, Geobasis NRW para la foto aérea, Nominatim (OpenStreetMap) para buscar lugares y Open-Meteo para el tiempo, que recibe la posición de tu jardín redondeada a 1 km aproximadamente. Como cualquier sitio web, ven tu dirección IP.',
     },
   },
   elements: {
@@ -235,7 +236,8 @@ export default {
       label: 'Fondo',
       street: 'Callejero',
       plan: 'Cuadrícula',
-      offline: 'El mapa de calles necesita conexión a internet',
+      aerial: 'Foto aérea',
+      offline: 'El mapa de calles y la foto aérea necesitan conexión a internet',
     },
     draw: {
       rectangle: 'Toca una esquina y después la esquina opuesta.',
@@ -1055,7 +1057,8 @@ export default {
       offline: 'Puedes ubicar el jardín más tarde o planificarlo en la cuadrícula.',
     },
     boundary: {
-      textMap: 'Traza el límite de tu parcela en el mapa de calles: haz clic en sus esquinas o arrastra un rectángulo.',
+      textMap: 'Traza el límite de tu parcela en el mapa: haz clic en sus esquinas o arrastra un rectángulo.',
+      aerial: 'Mostrar la foto aérea para calcar',
       textGrid: 'Dibuja el límite de tu parcela en la cuadrícula o introduce sus medidas.',
       drawn: 'Límite trazado: {area}',
       edit: 'Editar contorno',

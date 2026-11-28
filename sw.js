@@ -6,7 +6,7 @@
 // OSM's tile policy forbids storing tiles for offline use, so they only use the normal HTTP cache.
 
 // precache:start
-const VERSION = '3cf27bd4d26a';
+const VERSION = 'b538701e71ca';
 const FILES = [
   './',
   './assets/icons/app/apple-touch-icon.png',
@@ -67,6 +67,7 @@ const FILES = [
   './js/components/tasks/taskText.js',
   './js/composables/useMapKeys.js',
   './js/composables/useSeason.js',
+  './js/data/aerialSources.js',
   './js/data/families.js',
   './js/data/plants.js',
   './js/data/provider.js',
@@ -77,6 +78,7 @@ const FILES = [
   './js/i18n/index.js',
   './js/i18n/languages.js',
   './js/i18n/pt.js',
+  './js/logic/aerial.js',
   './js/logic/catalog.js',
   './js/logic/climate.js',
   './js/logic/dates.js',

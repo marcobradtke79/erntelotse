@@ -7,7 +7,7 @@ import AppIcon from '../components/AppIcon.js';
 import ProviderAddress from '../components/ProviderAddress.js';
 import LegalLinks from '../components/LegalLinks.js';
 
-const SERVICES = ['osm', 'nominatim', 'weather'];
+const SERVICES = ['osm', 'aerial', 'nominatim', 'weather'];
 
 export default {
   name: 'PrivacyView',

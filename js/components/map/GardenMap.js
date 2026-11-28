@@ -72,8 +72,10 @@ export default {
   name: 'GardenMap',
   props: {
     garden: { type: Object, required: true },
-    /** 'street' | 'plan' */
+    /** 'street' | 'aerial' | 'plan' */
     background: { type: String, default: 'plan' },
+    /** Aerial photo source (js/data/aerialSources.js) for the 'aerial' background, or null */
+    aerial: { type: Object, default: null },
     /** null or { type, draw: 'rectangle' | 'polygon' | 'line' | 'point' | 'measure', plantId? } */
     tool: { type: Object, default: null },
     selectedId: { type: String, default: null },
@@ -100,6 +102,8 @@ export default {
     let L = null;
     let map = null;
     let tileLayer = null;
+    let aerialLayer = null;
+    let aerialId = null;
     let gridLayer = null;
     let scaleControl = null;
     let zoomControl = null;
@@ -539,15 +543,30 @@ export default {
 
     function applyBackground() {
       if (!map) return;
+      const aerial = props.background === 'aerial' && props.aerial ? props.aerial : null;
       const street = props.background === 'street';
-      if (street) {
-        if (gridLayer && map.hasLayer(gridLayer)) map.removeLayer(gridLayer);
-        if (!map.hasLayer(tileLayer)) tileLayer.addTo(map);
-      } else {
-        if (map.hasLayer(tileLayer)) map.removeLayer(tileLayer);
-        if (!map.hasLayer(gridLayer)) gridLayer.addTo(map);
+      // The aerial layer is created on first use, so its service is only contacted when chosen
+      if (aerialLayer && aerialId !== aerial?.id) {
+        map.removeLayer(aerialLayer);
+        aerialLayer = null;
       }
-      container.value?.classList.toggle('is-plan', !street);
+      if (aerial && !aerialLayer) {
+        aerialLayer = L.tileLayer.wms(aerial.url, {
+          layers: aerial.layers, format: 'image/jpeg', version: '1.3.0',
+          maxNativeZoom: aerial.maxNativeZoom, maxZoom: MAX_ZOOM, attribution: aerial.attribution,
+        });
+        aerialId = aerial.id;
+      }
+      const show = (layer, on) => {
+        if (!layer) return;
+        if (on && !map.hasLayer(layer)) layer.addTo(map);
+        if (!on && map.hasLayer(layer)) map.removeLayer(layer);
+      };
+      show(tileLayer, street);
+      show(aerialLayer, Boolean(aerial));
+      show(gridLayer, !street && !aerial);
+      container.value?.classList.toggle('is-plan', !street && !aerial);
+      container.value?.classList.toggle('is-aerial', Boolean(aerial));
     }
 
     function applyControls() {
@@ -666,7 +685,7 @@ export default {
       fitGarden();
     });
     watch(() => props.focusBedId, () => fitGarden());
-    watch(() => props.background, applyBackground);
+    watch(() => [props.background, props.aerial?.id], applyBackground);
     watch(() => props.tool, (tool) => startTool(tool), { deep: true });
     watch(() => [props.selectedId, props.editMode, props.locating], () => applySelection());
     watch(() => props.snapping, (snapping) => {

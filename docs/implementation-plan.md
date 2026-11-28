@@ -309,7 +309,7 @@ Checked in Chrome (German, dark theme, desktop and 390 px): setup with a bed, to
 
 ## Later ideas (not planned)
 
-- Satellite/aerial background: open national aerial photos chosen by location (e.g. Spain PNOA, France IGN, German states) and/or a user-supplied tile URL or API key
+- Aerial background: done for North Rhine-Westphalia (`js/data/aerialSources.js`). Further open national aerial photos chosen by location (e.g. Spain PNOA, France IGN, other German states) and/or a user-supplied tile URL or API key
 - Notifications or calendar file export for reminders
 - Own background image (sketch or drone photo) for the plan
 - Photos in the journal

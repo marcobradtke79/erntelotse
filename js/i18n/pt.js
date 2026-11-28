@@ -38,7 +38,7 @@ export default {
     noteTitle: 'Bom saber',
     notes: {
       languages: 'O Erntelotse está disponível em inglês, alemão, francês, espanhol e português.',
-      services: 'O mapa vem do OpenStreetMap e a previsão do Open-Meteo. Só estes precisam de ligação à internet.',
+      services: 'O mapa vem do OpenStreetMap, as fotografias aéreas (apenas Renânia do Norte-Vestfália) da Geobasis NRW e a previsão do Open-Meteo. Só estes precisam de ligação à internet.',
       guidance: 'As datas e as dicas são orientações para um clima temperado. O seu solo, o seu tempo e a sua experiência vêm primeiro.',
     },
     start: 'Criar o primeiro jardim',
@@ -70,8 +70,9 @@ export default {
       hostingTitle: 'Alojamento',
       hostingText: 'A aplicação é disponibilizada pelo GitHub Pages, um serviço da GitHub, Inc., EUA. Ao abri-la, a GitHub recebe o seu endereço IP, a hora e dados técnicos do navegador e pode guardá-los em ficheiros de registo, também nos EUA. Isto é tecnicamente necessário para disponibilizar a aplicação; a base jurídica é o art. 6.º, n.º 1, alínea f), do RGPD. O fornecedor do Erntelotse não tem acesso a esses registos.',
       servicesTitle: 'Serviços externos',
-      servicesIntro: 'Três funções obtêm dados de outros fornecedores. Cada um recebe o seu endereço IP com o pedido. A base jurídica é o art. 6.º, n.º 1, alínea f), do RGPD: o interesse em mostrar um mapa, encontrar um local e mostrar o tempo.',
+      servicesIntro: 'Quatro funções obtêm dados de outros fornecedores. Cada um recebe o seu endereço IP com o pedido. A base jurídica é o art. 6.º, n.º 1, alínea f), do RGPD: o interesse em mostrar um mapa, encontrar um local e mostrar o tempo.',
       osm: 'Mapa: as imagens do mapa vêm da OpenStreetMap Foundation, Reino Unido, enquanto o mapa é mostrado. O pedido revela a parte do mapa que está a ver. Com a grelha simples não são carregadas imagens do mapa.',
+      aerial: 'Fotografia aérea: para jardins na Renânia do Norte-Vestfália pode mostrar fotografias aéreas oficiais. Vêm da Geobasis NRW (Bezirksregierung Köln, Alemanha), apenas enquanto tiver escolhido este fundo. O pedido revela a parte do mapa que está a ver.',
       nominatim: 'Pesquisa de locais: o texto pesquisado é enviado ao serviço Nominatim da OpenStreetMap Foundation, apenas quando inicia a pesquisa.',
       weather: 'Tempo: a posição do seu jardim, arredondada a cerca de 1 km, é enviada à Open-Meteo, Suíça, para obter a previsão. Pode desligar o tempo nas definições.',
       rightsTitle: 'Os seus direitos',
@@ -195,7 +196,7 @@ export default {
     privacy: {
       title: 'Privacidade',
       text: 'O Erntelotse não tem conta nem servidor. Os seus jardins ficam neste navegador enquanto não os exportar.',
-      requests: 'Só são contactados três serviços, e apenas quando os usa: OpenStreetMap para o mapa de ruas, Nominatim (OpenStreetMap) para a pesquisa de locais e Open-Meteo para o tempo, que recebe a posição do seu jardim arredondada a cerca de 1 km. Como qualquer site, veem o seu endereço IP.',
+      requests: 'Só são contactados quatro serviços, e apenas quando os usa: OpenStreetMap para o mapa de ruas, Geobasis NRW para a fotografia aérea, Nominatim (OpenStreetMap) para a pesquisa de locais e Open-Meteo para o tempo, que recebe a posição do seu jardim arredondada a cerca de 1 km. Como qualquer site, veem o seu endereço IP.',
     },
   },
   elements: {
@@ -235,7 +236,8 @@ export default {
       label: 'Fundo',
       street: 'Mapa de ruas',
       plan: 'Grelha',
-      offline: 'O mapa de ruas precisa de ligação à internet',
+      aerial: 'Fotografia aérea',
+      offline: 'O mapa de ruas e a fotografia aérea precisam de ligação à internet',
     },
     draw: {
       rectangle: 'Toque num canto e depois no canto oposto.',
@@ -1055,7 +1057,8 @@ export default {
       offline: 'Pode localizar o jardim mais tarde ou planeá-lo na grelha.',
     },
     boundary: {
-      textMap: 'Desenhe o limite do seu terreno no mapa de ruas: clique nos cantos ou arraste um retângulo.',
+      textMap: 'Desenhe o limite do seu terreno no mapa: clique nos cantos ou arraste um retângulo.',
+      aerial: 'Mostrar a fotografia aérea para decalcar',
       textGrid: 'Desenhe o limite do seu terreno na grelha ou introduza as medidas.',
       drawn: 'Limite desenhado: {area}',
       edit: 'Editar contorno',
