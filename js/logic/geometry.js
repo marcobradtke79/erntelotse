@@ -120,6 +120,23 @@ export function rotate(points, degrees, [cx, cy]) {
   });
 }
 
+/**
+ * Gives edge `edge` (from point `edge` to the next one) the length `length` by moving its
+ * end point along the edge. The neighbouring edge at that point follows; all other points
+ * stay. Returns null for a length that is not positive or an edge without direction.
+ */
+export function setEdgeLength(points, edge, length) {
+  const next = (edge + 1) % points.length;
+  const [x, y] = points[edge];
+  const dx = points[next][0] - x;
+  const dy = points[next][1] - y;
+  const current = Math.hypot(dx, dy);
+  if (!(length > 0) || current < 1e-9) return null;
+  const result = points.map((point) => [...point]);
+  result[next] = [x + (dx / current) * length, y + (dy / current) * length];
+  return roundPoints(result);
+}
+
 /** Index of the edge whose midpoint lies furthest up (largest y); edge i runs from point i to i + 1. */
 export function topEdge(points) {
   let best = 0;

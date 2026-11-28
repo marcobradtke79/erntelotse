@@ -318,7 +318,11 @@ export default {
       rotation: 'Rotação',
       diameter: 'Diâmetro da copa',
       plantedYear: 'Plantado em (ano)',
-      freeShapeHint: 'Forma livre: arraste os cantos no mapa para a alterar.',
+      freeShapeHint: 'Muitos cantos: arraste-os no mapa para alterar a forma.',
+      sides: 'Lados',
+      side: 'Lado {letter}',
+      sidesHint: 'Um comprimento novo desloca o canto no fim desse lado. As letras estão no mapa.',
+      advanced: 'Avançado: acrescentar e remover cantos',
       editMode: 'Alterar no mapa',
       mode: {
         shape: 'Forma',
@@ -326,7 +330,8 @@ export default {
         rotate: 'Rodar',
       },
       modeHint: {
-        shape: 'Arraste os cantos. Arraste um ponto intermédio para acrescentar um canto.',
+        shape: 'Arraste os cantos.',
+        shapeAdvanced: 'Arraste os cantos. Arraste um ponto intermédio para acrescentar um canto; clique com o botão direito num canto (ou mantenha-o premido) para o remover.',
         shapeCircle: 'Arraste o ponto do contorno para alterar o tamanho, ou o centro para o mover.',
         shapeLine: 'Arraste os pontos. Arraste um ponto intermédio para acrescentar uma curva.',
         move: 'Arraste o elemento para outro lugar.',

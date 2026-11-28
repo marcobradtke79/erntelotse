@@ -24,6 +24,7 @@ import { isKnownPlant } from '../../data/plants.js';
 import { formatArea, formatLength } from '../../logic/units.js';
 import { elementStyle, plantingStyle, selectedStyle, measureStyle } from './styles.js';
 import { createGridLayer } from './gridLayer.js';
+import { MAX_SIDE_FIELDS, sideLetter } from './editModes.js';
 
 const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -81,6 +82,8 @@ export default {
     garden: { type: Object, required: true },
     /** 'street' | 'aerial' | 'plan' */
     background: { type: String, default: 'plan' },
+    /** Shape mode for areas: middle points to add corners, and corners can be removed */
+    advanced: { type: Boolean, default: false },
     /** Aerial photo source (js/data/aerialSources.js) for the 'aerial' background, or null */
     aerial: { type: Object, default: null },
     /** null or { type, draw: 'rectangle' | 'polygon' | 'line' | 'point' | 'measure', plantId? } */
@@ -100,7 +103,7 @@ export default {
     /** Bed mode: plantingId → ['good' | 'bad' | 'rotation'] shown on the labels */
     badges: { type: Object, default: () => ({}) },
   },
-  emits: ['create', 'change', 'select', 'draw-end', 'measure', 'invalid', 'ready'],
+  emits: ['create', 'change', 'select', 'draw-end', 'measure', 'invalid', 'ready', 'edge'],
   setup(props, { emit }) {
     const { t, locale } = useI18n();
     const container = ref(null);
@@ -350,7 +353,9 @@ export default {
         } else if (props.editMode === 'rotate' && kind !== 'circle') {
           layer.pm.enableRotate();
         } else {
-          layer.pm.enable({ allowSelfIntersection: false, snappable: props.snapping, draggable: false });
+          // Areas keep their number of corners unless the advanced mode is on; lines always bend freely
+          const free = kind !== 'polygon' || props.advanced;
+          layer.pm.enable({ allowSelfIntersection: false, snappable: props.snapping, draggable: false, hideMiddleMarkers: !free, allowRemoval: free });
         }
       }
       updateMeasureLabels(id);
@@ -482,9 +487,26 @@ export default {
       const pxPerMetre = 1 / metresPerPixel();
       if (geometry.kind === 'polygon') {
         const points = geometry.points;
+        // Sides carry the letter of their field in the panel; a click on the label leads there
+        const lettered = entry.item.source === 'element' && entry.item.editable && points.length <= MAX_SIDE_FIELDS;
         edgeLengths(points).forEach((length, i) => {
           if (length * pxPerMetre < MIN_LABEL_EDGE_PX) return;
-          labelGroup.addLayer(label(toLatLng(midpoint(points[i], points[(i + 1) % points.length])), fmtLength(length)));
+          const at = toLatLng(midpoint(points[i], points[(i + 1) % points.length]));
+          if (!lettered) {
+            labelGroup.addLayer(label(at, fmtLength(length)));
+            return;
+          }
+          // With middle points shown the label must not catch their drags
+          if (props.advanced) {
+            labelGroup.addLayer(label(at, `${sideLetter(i)} ${fmtLength(length)}`));
+            return;
+          }
+          const marker = L.marker(at, {
+            icon: labelIcon(`${sideLetter(i)} ${fmtLength(length)}`, 'map-measure-label is-side'),
+            keyboard: false, pmIgnore: true, snapIgnore: true,
+          });
+          marker.on('click', () => emit('edge', i));
+          labelGroup.addLayer(marker);
         });
         const area = measure({ geometry }).area;
         labelGroup.addLayer(label(toLatLng(centroid(points)), formatArea(area, props.units, locale.value), 'map-measure-label is-area'));
@@ -776,7 +798,7 @@ export default {
     watch(() => props.focusBedId, () => fitGarden());
     watch(() => [props.background, props.aerial?.id], applyBackground);
     watch(() => props.tool, (tool) => startTool(tool), { deep: true });
-    watch(() => [props.selectedId, props.editMode, props.locating], () => applySelection());
+    watch(() => [props.selectedId, props.editMode, props.locating, props.advanced], () => applySelection());
     watch(() => props.snapping, (snapping) => {
       if (!map) return;
       map.pm.setGlobalOptions({ snappable: snapping, snapDistance: 16 });

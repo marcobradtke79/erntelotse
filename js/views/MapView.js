@@ -55,6 +55,9 @@ export default {
     const selectedId = ref(null);
     const editMode = ref('shape');
     const snapping = ref(true);
+    // Advanced shape editing (add and remove corners): off again for every newly selected shape
+    const advanced = ref(false);
+    const focusSide = ref(null);
     const chosenBackground = ref('street');
     const locating = ref(false);
     const measured = ref(null);
@@ -77,7 +80,8 @@ export default {
     const selected = computed(() => garden.value?.elements.find((element) => element.id === selectedId.value) ?? null);
     // Shape, move, rotate for the selected element: also over the map, where the panel may be hidden
     const selectedModes = computed(() => (selected.value ? editModes(selected.value.geometry.kind) : []));
-    const selectedHint = computed(() => (selected.value ? modeHintKey(selected.value.geometry.kind, editMode.value) : null));
+    const selectedHint = computed(() => (selected.value ? modeHintKey(selected.value.geometry.kind, editMode.value, advanced.value) : null));
+    const canAdvance = computed(() => selected.value?.geometry.kind === 'polygon' && editMode.value === 'shape');
     const hasParcel = computed(() => garden.value?.elements.some((element) => element.type === 'parcel') ?? false);
     const firstBed = computed(() => garden.value?.elements.find((element) => element.type === 'bed') ?? null);
     const hasPlantings = computed(() => (garden.value?.plantings.length ?? 0) > 0);
@@ -96,6 +100,8 @@ export default {
       if (!element) selectedId.value = null;
     });
     watch(selectedId, () => {
+      advanced.value = false;
+      focusSide.value = null;
       ganttOpen.value = false;
     });
 
@@ -325,7 +331,7 @@ export default {
     });
 
     return {
-      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground, aerialSource, selectedModes, selectedHint, MODE_ICONS,
+      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground, aerialSource, selectedModes, selectedHint, MODE_ICONS, advanced, focusSide, canAdvance,
       locating, hasLocation, hasParcel, activeToolName, drawHint, canFinish, measured, measuredText, addOpen, panelCollapsed,
       pick, setShape, onCreate, onDrawEnd, onSelect, addBySize, remove, startLocating, confirmLocation, cancelLocating,
       removeLocation, undo, redo, ELEMENT_TOOLS, MORE_ELEMENT_TOOLS,
@@ -352,6 +358,8 @@ export default {
           :tool="tool"
           :selected-id="selectedId"
           :edit-mode="editMode"
+          :advanced="advanced"
+          @edge="focusSide = { index: $event }; panelCollapsed = false"
           :snapping="snapping"
           :units="settings.units"
           :locating="locating"
@@ -396,6 +404,9 @@ export default {
               <span>{{ t('map.panel.mode.' + mode) }}</span>
             </button>
           </div>
+          <button v-if="canAdvance" type="button" class="map-button edit-bar-advanced" :aria-pressed="advanced ? 'true' : 'false'" :title="t('map.panel.advanced')" @click="advanced = !advanced">
+            <AppIcon name="polygon" :label="t('map.panel.advanced')" />
+          </button>
         </div>
 
         <div v-if="tool && !locating" class="draw-bar" role="status">
@@ -503,6 +514,10 @@ export default {
             :year="period.year"
             @close="selectedId = null"
             @update="onUpdate"
+            :advanced="advanced"
+            :focus-side="focusSide"
+            @advanced="advanced = $event"
+            @invalid="onInvalid"
             @geometry="changeGeometry"
             @mode="editMode = $event"
             @delete="remove"

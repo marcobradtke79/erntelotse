@@ -318,7 +318,11 @@ export default {
       rotation: 'Rotation',
       diameter: 'Crown diameter',
       plantedYear: 'Planted in (year)',
-      freeShapeHint: 'Free shape: drag the corners on the map to change it.',
+      freeShapeHint: 'Many corners: drag them on the map to change the shape.',
+      sides: 'Sides',
+      side: 'Side {letter}',
+      sidesHint: 'A new length moves the corner at the end of that side. The letters are on the map.',
+      advanced: 'Advanced: add and remove corners',
       editMode: 'Change on the map',
       mode: {
         shape: 'Shape',
@@ -326,7 +330,8 @@ export default {
         rotate: 'Rotate',
       },
       modeHint: {
-        shape: 'Drag the corners. Drag a middle point to add a corner.',
+        shape: 'Drag the corners.',
+        shapeAdvanced: 'Drag the corners. Drag a middle point to add a corner; right-click a corner (or press and hold it) to remove it.',
         shapeCircle: 'Drag the point on the edge to change the size, or the centre to move it.',
         shapeLine: 'Drag the points. Drag a middle point to add a bend.',
         move: 'Drag the element to a new place.',

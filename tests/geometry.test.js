@@ -1,7 +1,7 @@
 import { describe, test, expect } from './harness.js';
 import {
   createProjection, metresPerDegree, polygonArea, edgeLengths, perimeter, polylineLength, centroid,
-  rotate, rectangle, asRectangle, topEdge, rotationHandle, angleBetween, edgeAngle, snapAngle, resizeRectangle, pointInPolygon, polygonsOverlap, selfIntersects,
+  rotate, rectangle, asRectangle, setEdgeLength, topEdge, rotationHandle, angleBetween, edgeAngle, snapAngle, resizeRectangle, pointInPolygon, polygonsOverlap, selfIntersects,
   segmentsIntersect, signedArea, roundPoints, translate, polygonInsidePolygon, isConvex, clipPolygonConvex,
   distanceToSegment, pointInOrOnPolygon, rigidTransform, applyRigid,
 } from '../js/logic/geometry.js';
@@ -199,5 +199,32 @@ describe('rotate handle', () => {
     expect(snapAngle(43, 15, 4)).toBe(45);
     expect(snapAngle(-2, 15, 4) === 0).toBeTruthy();
     expect(snapAngle(38, 15, 4)).toBe(38);
+  });
+});
+
+describe('setting one side of an area', () => {
+  const bed = [[0, 2], [4, 2], [4, 0], [0, 0]]; // a = top, b = right, c = bottom, d = left
+  test('the end corner moves along the side, the neighbour follows, the others stay', () => {
+    const changed = setEdgeLength(bed, 0, 3);
+    expect(changed).toEqual([[0, 2], [3, 2], [4, 0], [0, 0]]);
+    const [a, b, c, d] = edgeLengths(changed);
+    expect(a).toBeCloseTo(3);
+    expect(b).toBeCloseTo(Math.sqrt(5));
+    expect(c).toBeCloseTo(4);
+    expect(d).toBeCloseTo(2);
+  });
+  test('the closing side moves the first corner', () => {
+    expect(setEdgeLength(bed, 3, 1.5)).toEqual([[0, 1.5], [4, 2], [4, 0], [0, 0]]);
+  });
+  test('a slanted side keeps its direction', () => {
+    const changed = setEdgeLength([[0, 0], [3, 4], [6, 0]], 0, 10);
+    expect(changed[1]).toEqual([6, 8]);
+  });
+  test('the input is not changed, and impossible lengths give null', () => {
+    setEdgeLength(bed, 0, 3);
+    expect(bed[1]).toEqual([4, 2]);
+    expect(setEdgeLength(bed, 0, 0)).toBeNull();
+    expect(setEdgeLength(bed, 0, -1)).toBeNull();
+    expect(setEdgeLength([[0, 0], [0, 0], [1, 1]], 0, 2)).toBeNull();
   });
 });

@@ -9,11 +9,17 @@ export function editModes(kind) {
   return kind === 'circle' ? ['shape', 'move'] : ['shape', 'move', 'rotate'];
 }
 
-/** Key under map.panel.modeHint for the hint of a mode */
-export function modeHintKey(kind, mode) {
+/** Key under map.panel.modeHint for the hint of a mode; `advanced`: corners can be added and removed */
+export function modeHintKey(kind, mode, advanced = false) {
   if (kind === 'point') return 'move';
   if (mode !== 'shape') return mode;
   if (kind === 'circle') return 'shapeCircle';
   if (kind === 'line') return 'shapeLine';
-  return 'shape';
+  return advanced ? 'shapeAdvanced' : 'shape';
 }
+
+/** Side fields are offered up to this many corners */
+export const MAX_SIDE_FIELDS = 8;
+
+/** Letter of a side: a, b, c, … */
+export const sideLetter = (index) => String.fromCharCode(97 + index);

@@ -318,7 +318,11 @@ export default {
       rotation: 'Drehung',
       diameter: 'Kronendurchmesser',
       plantedYear: 'Gepflanzt (Jahr)',
-      freeShapeHint: 'Freie Form: Ziehe die Ecken auf der Karte, um sie zu ändern.',
+      freeShapeHint: 'Viele Ecken: Ziehe sie auf der Karte, um die Form zu ändern.',
+      sides: 'Seiten',
+      side: 'Seite {letter}',
+      sidesHint: 'Eine neue Länge verschiebt die Ecke am Ende dieser Seite. Die Buchstaben stehen auf der Karte.',
+      advanced: 'Erweitert: Ecken hinzufügen und entfernen',
       editMode: 'Auf der Karte ändern',
       mode: {
         shape: 'Form',
@@ -326,7 +330,8 @@ export default {
         rotate: 'Drehen',
       },
       modeHint: {
-        shape: 'Ziehe die Ecken. Ziehe einen Mittelpunkt, um eine Ecke hinzuzufügen.',
+        shape: 'Ziehe die Ecken.',
+        shapeAdvanced: 'Ziehe die Ecken. Ziehe einen Mittelpunkt, um eine Ecke hinzuzufügen; klicke mit der rechten Maustaste auf eine Ecke (oder halte sie gedrückt), um sie zu entfernen.',
         shapeCircle: 'Ziehe den Punkt am Rand, um die Größe zu ändern, oder die Mitte, um das Element zu verschieben.',
         shapeLine: 'Ziehe die Punkte. Ziehe einen Mittelpunkt, um einen Knick hinzuzufügen.',
         move: 'Ziehe das Element an eine neue Stelle.',

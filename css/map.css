@@ -1280,3 +1280,19 @@
 .map-measure-label.is-angle span {
   transform: translate(-50%, calc(-100% - 22px));
 }
+
+/* Side labels of the selected area: lettered like the fields in the panel, a click leads there */
+.map-measure-label.is-side {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.map-measure-label.is-side:hover span {
+  box-shadow: 0 0 0 2px var(--map-selected);
+}
+
+/* Advanced shape editing, next to the edit modes */
+.edit-bar-advanced[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}

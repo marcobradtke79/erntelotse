@@ -318,7 +318,11 @@ export default {
       rotation: 'Rotation',
       diameter: 'Diamètre de la couronne',
       plantedYear: 'Planté en (année)',
-      freeShapeHint: 'Forme libre : fais glisser les coins sur la carte pour la modifier.',
+      freeShapeHint: 'Beaucoup de coins : fais-les glisser sur la carte pour changer la forme.',
+      sides: 'Côtés',
+      side: 'Côté {letter}',
+      sidesHint: 'Une nouvelle longueur déplace le coin à la fin de ce côté. Les lettres figurent sur la carte.',
+      advanced: 'Avancé : ajouter et supprimer des coins',
       editMode: 'Modifier sur la carte',
       mode: {
         shape: 'Forme',
@@ -326,7 +330,8 @@ export default {
         rotate: 'Tourner',
       },
       modeHint: {
-        shape: 'Fais glisser les coins. Fais glisser un point du milieu pour ajouter un coin.',
+        shape: 'Fais glisser les coins.',
+        shapeAdvanced: 'Fais glisser les coins. Fais glisser un point du milieu pour ajouter un coin ; clique avec le bouton droit sur un coin (ou maintiens-le appuyé) pour le supprimer.',
         shapeCircle: 'Fais glisser le point sur le bord pour changer la taille, ou le centre pour le déplacer.',
         shapeLine: 'Fais glisser les points. Fais glisser un point du milieu pour ajouter un coude.',
         move: 'Fais glisser l’élément à un nouvel endroit.',

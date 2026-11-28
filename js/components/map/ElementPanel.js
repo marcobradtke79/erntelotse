@@ -2,9 +2,9 @@
 
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { measure, NAME_MAX_LENGTH } from '../../logic/elements.js';
-import { resizeRectangle, rotate } from '../../logic/geometry.js';
-import { MODE_ICONS, editModes, modeHintKey as hintKeyFor } from './editModes.js';
+import { measure, NAME_MAX_LENGTH, isUsablePolygon } from '../../logic/elements.js';
+import { resizeRectangle, rotate, setEdgeLength } from '../../logic/geometry.js';
+import { MODE_ICONS, editModes, modeHintKey as hintKeyFor, MAX_SIDE_FIELDS, sideLetter } from './editModes.js';
 import { formatArea, formatLength } from '../../logic/units.js';
 import AppIcon from '../AppIcon.js';
 import LengthInput from '../LengthInput.js';
@@ -22,11 +22,15 @@ export default {
     element: { type: Object, required: true },
     units: { type: String, default: 'metric' },
     editMode: { type: String, default: 'shape' },
+    /** Corners can be added and removed on the map */
+    advanced: { type: Boolean, default: false },
+    /** { index } of the side whose field should get the focus (a new object each time) */
+    focusSide: { type: Object, default: null },
     /** Plantings of the garden and the shown year: a bed lists what it holds */
     plantings: { type: Array, default: () => [] },
     year: { type: Number, default: () => new Date().getFullYear() },
   },
-  emits: ['close', 'update', 'geometry', 'mode', 'delete', 'open-bed', 'gantt'],
+  emits: ['close', 'update', 'geometry', 'mode', 'delete', 'open-bed', 'gantt', 'advanced', 'invalid'],
   setup(props, { emit }) {
     const { t, locale } = useI18n();
     const name = ref(props.element.name);
@@ -57,6 +61,25 @@ export default {
       const value = name.value.trim().slice(0, NAME_MAX_LENGTH);
       if (value !== props.element.name) emit('update', { name: value });
     }
+
+    // One field per side (a, b, c, …): setting it moves that side's end corner
+    const sides = computed(() => (kind.value === 'polygon' && result.value.edges.length <= MAX_SIDE_FIELDS
+      ? result.value.edges.map((length, index) => ({ index, letter: sideLetter(index), length: cm(length) }))
+      : []));
+    function setSide(side, value) {
+      if (Math.abs(value - side.length) < 0.0005) return;
+      const points = setEdgeLength(JSON.parse(JSON.stringify(props.element.geometry.points)), side.index, value);
+      if (points && isUsablePolygon(points)) emit('geometry', { kind: 'polygon', points });
+      else emit('invalid');
+    }
+    const root = ref(null);
+    watch(() => props.focusSide, (target) => {
+      const input = target ? root.value?.querySelector(`[data-side="${target.index}"] input`) : null;
+      if (!input) return;
+      input.scrollIntoView({ block: 'nearest' });
+      input.focus();
+      input.select();
+    });
 
     function setRectangle(width, depth) {
       const points = resizeRectangle(props.element.geometry.points, width, depth);
@@ -89,16 +112,16 @@ export default {
 
     const modes = computed(() => editModes(kind.value));
     const modeIcons = MODE_ICONS;
-    const modeHintKey = computed(() => hintKeyFor(kind.value, props.editMode));
+    const modeHintKey = computed(() => hintKeyFor(kind.value, props.editMode, props.advanced));
 
     return {
-      t, name, kind, result, inBed, rect, title, length, area, saveName, setRectangle, setRotation,
+      t, name, kind, result, inBed, rect, title, length, area, saveName, setRectangle, setRotation, sides, setSide, root,
       setDiameter, setLineWidth, setYear, modes, modeIcons, modeHintKey, TYPE_ICONS, NAME_MAX_LENGTH, yearNow,
       roundAngle: (value) => Math.round(value * 10) / 10,
     };
   },
   template: `
-    <section class="element-panel" :aria-label="title">
+    <section ref="root" class="element-panel" :aria-label="title">
       <div class="panel-header">
         <button type="button" class="btn btn-icon" :title="t('map.panel.back')" @click="$emit('close')">
           <AppIcon name="chevron-left" :label="t('map.panel.back')" />
@@ -161,6 +184,15 @@ export default {
         <LengthInput :label="t('map.panel.depth')" :units="units" :model-value="rect.depth" @update:model-value="setRectangle(rect.width, $event)" />
         <LengthInput :label="t('map.panel.rotation')" quantity="degrees" :model-value="roundAngle(rect.rotation)" @update:model-value="setRotation" />
       </div>
+      <fieldset v-if="sides.length" class="field">
+        <legend>{{ t('map.panel.sides') }}</legend>
+        <div class="size-grid">
+          <div v-for="side in sides" :key="side.index" :data-side="side.index">
+            <LengthInput :label="t('map.panel.side', { letter: side.letter })" :units="units" :model-value="side.length" @update:model-value="setSide(side, $event)" />
+          </div>
+        </div>
+        <p class="field-hint">{{ t('map.panel.sidesHint') }}</p>
+      </fieldset>
       <p v-else-if="kind === 'polygon'" class="field-hint">{{ t('map.panel.freeShapeHint') }}</p>
       <LengthInput v-if="kind === 'circle'" :label="t('map.panel.diameter')" :units="units" :model-value="result.diameter" @update:model-value="setDiameter" />
       <LengthInput v-if="kind === 'line'" :label="t('map.panel.width')" :units="units" :model-value="element.geometry.width" @update:model-value="setLineWidth" />
@@ -179,6 +211,10 @@ export default {
           </label>
         </div>
         <p class="field-hint">{{ t('map.panel.modeHint.' + modeHintKey) }}</p>
+        <label v-if="kind === 'polygon' && editMode === 'shape'" class="checkbox-row">
+          <input type="checkbox" :checked="advanced" @change="$emit('advanced', $event.target.checked)" />
+          <span>{{ t('map.panel.advanced') }}</span>
+        </label>
       </fieldset>
 
       <div class="btn-row">

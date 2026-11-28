@@ -55,6 +55,7 @@ export default {
     const selectedId = ref(null);
     const editMode = ref('shape');
     const snapping = ref(true);
+    const advanced = ref(false);
     const measured = ref(null);
     const panelCollapsed = ref(false);
 
@@ -232,7 +233,10 @@ export default {
     }
 
     function onSelect(id) {
-      if (id !== selectedId.value) editMode.value = 'shape';
+      if (id !== selectedId.value) {
+        editMode.value = 'shape';
+        advanced.value = false;
+      }
       selectedId.value = id;
       if (id) panelCollapsed.value = false;
     }
@@ -271,7 +275,7 @@ export default {
     });
 
     return {
-      t, mapRef, garden, bed, badges, advice, settings, editor, period, tool, areaShape, plantId, selectedId, selected, editMode, snapping,
+      t, mapRef, garden, bed, badges, advice, settings, editor, period, tool, areaShape, plantId, selectedId, selected, editMode, snapping, advanced,
       measuredText, drawHint, drawing, canFinish, panelCollapsed, readOnly, background, bedSize, bedName, BED_TOOLS,
       addOpen, addInitial, openAdd, ganttOpen,
       assignFromGantt: () => {
@@ -299,6 +303,7 @@ export default {
           :tool="tool"
           :selected-id="selectedId"
           :edit-mode="editMode"
+          :advanced="advanced"
           :snapping="snapping"
           :units="settings.units"
           :period="period"
@@ -388,6 +393,8 @@ export default {
             :planting="selected"
             :units="settings.units"
             :edit-mode="editMode"
+            :advanced="advanced"
+            @advanced="advanced = $event"
             :read-only="readOnly"
             :plantings="garden.plantings"
             :advice="advice"

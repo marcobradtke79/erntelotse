@@ -19,12 +19,14 @@ export default {
     planting: { type: Object, required: true },
     units: { type: String, default: 'metric' },
     editMode: { type: String, default: 'shape' },
+    /** Corners can be added and removed on the map */
+    advanced: { type: Boolean, default: false },
     readOnly: { type: Boolean, default: false },
     /** All plantings of the garden (for rotation and neighbours) */
     plantings: { type: Array, default: () => [] },
     advice: { type: Object, default: () => ({}) },
   },
-  emits: ['close', 'update', 'mode', 'delete'],
+  emits: ['close', 'update', 'mode', 'delete', 'advanced'],
   setup(props, { emit }) {
     const { t, locale } = useI18n();
     const plant = computed(() => getPlant(props.planting.plantId));
@@ -227,6 +229,10 @@ export default {
             <span><AppIcon :name="modeIcons[mode]" />{{ t('map.panel.mode.' + mode) }}</span>
           </label>
         </div>
+        <label v-if="editMode === 'shape'" class="checkbox-row">
+          <input type="checkbox" :checked="advanced" @change="$emit('advanced', $event.target.checked)" />
+          <span>{{ t('map.panel.advanced') }}</span>
+        </label>
       </fieldset>
       <p v-else-if="!readOnly" class="field-hint">{{ t('planting.moveHint') }}</p>
 
