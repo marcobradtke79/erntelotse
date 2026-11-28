@@ -23,6 +23,7 @@ import ElementPanel from '../components/map/ElementPanel.js';
 import ElementList from '../components/map/ElementList.js';
 import AddElementDialog from '../components/map/AddElementDialog.js';
 import LocationBar from '../components/map/LocationBar.js';
+import { MODE_ICONS, editModes, modeHintKey } from '../components/map/editModes.js';
 import SetupPanel from '../components/map/SetupPanel.js';
 import ShownPlants from '../components/map/ShownPlants.js';
 import BedGanttDialog from '../components/gantt/BedGanttDialog.js';
@@ -74,6 +75,9 @@ export default {
       return chosenBackground.value === 'aerial' && !aerialSource.value ? 'street' : chosenBackground.value;
     });
     const selected = computed(() => garden.value?.elements.find((element) => element.id === selectedId.value) ?? null);
+    // Shape, move, rotate for the selected element: also over the map, where the panel may be hidden
+    const selectedModes = computed(() => (selected.value ? editModes(selected.value.geometry.kind) : []));
+    const selectedHint = computed(() => (selected.value ? modeHintKey(selected.value.geometry.kind, editMode.value) : null));
     const hasParcel = computed(() => garden.value?.elements.some((element) => element.type === 'parcel') ?? false);
     const firstBed = computed(() => garden.value?.elements.find((element) => element.type === 'bed') ?? null);
     const hasPlantings = computed(() => (garden.value?.plantings.length ?? 0) > 0);
@@ -321,7 +325,7 @@ export default {
     });
 
     return {
-      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground, aerialSource,
+      t, network, mapRef, garden, settings, editor, period, tool, selectedId, selected, editMode, snapping, background, chosenBackground, aerialSource, selectedModes, selectedHint, MODE_ICONS,
       locating, hasLocation, hasParcel, activeToolName, drawHint, canFinish, measured, measuredText, addOpen, panelCollapsed,
       pick, setShape, onCreate, onDrawEnd, onSelect, addBySize, remove, startLocating, confirmLocation, cancelLocating,
       removeLocation, undo, redo, ELEMENT_TOOLS, MORE_ELEMENT_TOOLS,
@@ -382,6 +386,16 @@ export default {
           <button type="button" class="map-button" :title="t('map.redo')" :disabled="!editor.canRedo" @click="redo">
             <AppIcon name="redo" :label="t('map.redo')" />
           </button>
+        </div>
+
+        <div v-if="selected && !tool && !locating" class="draw-bar edit-bar">
+          <p class="small" role="status">{{ t('map.panel.modeHint.' + selectedHint) }}</p>
+          <div v-if="selectedModes.length > 1" class="segmented" role="group" :aria-label="t('map.panel.editMode')">
+            <button v-for="mode in selectedModes" :key="mode" type="button" :aria-pressed="editMode === mode ? 'true' : 'false'" :title="t('map.panel.mode.' + mode)" @click="editMode = mode">
+              <AppIcon :name="MODE_ICONS[mode]" />
+              <span>{{ t('map.panel.mode.' + mode) }}</span>
+            </button>
+          </div>
         </div>
 
         <div v-if="tool && !locating" class="draw-bar" role="status">

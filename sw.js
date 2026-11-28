@@ -6,7 +6,7 @@
 // OSM's tile policy forbids storing tiles for offline use, so they only use the normal HTTP cache.
 
 // precache:start
-const VERSION = 'b538701e71ca';
+const VERSION = '9e863ed43f73';
 const FILES = [
   './',
   './assets/icons/app/apple-touch-icon.png',
@@ -57,6 +57,7 @@ const FILES = [
   './js/components/map/SetupPanel.js',
   './js/components/map/ShownPlants.js',
   './js/components/map/ToolPalette.js',
+  './js/components/map/editModes.js',
   './js/components/map/elementText.js',
   './js/components/map/gridLayer.js',
   './js/components/map/styles.js',

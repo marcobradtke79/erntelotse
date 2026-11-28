@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { measure, NAME_MAX_LENGTH } from '../../logic/elements.js';
 import { resizeRectangle, rotate } from '../../logic/geometry.js';
+import { MODE_ICONS, editModes, modeHintKey as hintKeyFor } from './editModes.js';
 import { formatArea, formatLength } from '../../logic/units.js';
 import AppIcon from '../AppIcon.js';
 import LengthInput from '../LengthInput.js';
@@ -81,14 +82,9 @@ export default {
       emit('update', { plantedYear: year });
     }
 
-    const modes = computed(() => (kind.value === 'circle' ? ['shape', 'move'] : ['shape', 'move', 'rotate']));
-    const modeIcons = { shape: 'edit', move: 'move', rotate: 'rotate' };
-    const modeHintKey = computed(() => {
-      if (props.editMode !== 'shape') return props.editMode;
-      if (kind.value === 'circle') return 'shapeCircle';
-      if (kind.value === 'line') return 'shapeLine';
-      return 'shape';
-    });
+    const modes = computed(() => editModes(kind.value));
+    const modeIcons = MODE_ICONS;
+    const modeHintKey = computed(() => hintKeyFor(kind.value, props.editMode));
 
     return {
       t, name, kind, result, inBed, rect, title, length, area, saveName, setRectangle, setRotation,

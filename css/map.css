@@ -1205,3 +1205,29 @@
 .shown-plants .plant-icon {
   flex: none;
 }
+
+/* Shape, move, rotate for the selected element, over the map */
+.edit-bar .segmented button {
+  gap: var(--space-1);
+}
+
+@media (max-width: 479px) {
+  /* A small pill with icons only, so the selected element stays visible; the hint is in the panel */
+  .edit-bar {
+    left: var(--space-3);
+    transform: none;
+    width: auto;
+    padding: 2px;
+    border-radius: var(--radius-round);
+  }
+
+  .edit-bar p,
+  .edit-bar .segmented button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
