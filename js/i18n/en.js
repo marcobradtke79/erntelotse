@@ -192,6 +192,11 @@ export default {
       installed: 'Erntelotse is installed on this device.',
       ios: 'On iPhone and iPad: tap the share button in Safari, then “Add to Home Screen”.',
       browser: 'If your browser can install apps, you find it in its menu, e.g. “Install app” or “Add to Home screen”.',
+      checkUpdate: 'Check for updates',
+      upToDate: 'You have the latest version.',
+      updating: 'A new version was found. The app reloads in a moment.',
+      checkFailed: 'The check did not work. Are you online?',
+      updateHint: 'New versions arrive by themselves when you open or reload the app.',
     },
     privacy: {
       title: 'Privacy',

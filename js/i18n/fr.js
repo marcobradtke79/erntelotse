@@ -192,6 +192,11 @@ export default {
       installed: 'Erntelotse est installée sur cet appareil.',
       ios: 'Sur iPhone et iPad : touche le bouton de partage dans Safari, puis « Sur l’écran d’accueil ».',
       browser: 'Si ton navigateur peut installer des applications, tu trouves l’option dans son menu, par ex. « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+      checkUpdate: 'Rechercher des mises à jour',
+      upToDate: 'Tu as la dernière version.',
+      updating: 'Une nouvelle version a été trouvée. L’application se recharge dans un instant.',
+      checkFailed: 'La vérification n’a pas fonctionné. Es-tu en ligne ?',
+      updateHint: 'Les nouvelles versions arrivent d’elles-mêmes quand tu ouvres ou recharges l’application.',
     },
     privacy: {
       title: 'Confidentialité',

@@ -192,6 +192,11 @@ export default {
       installed: 'Erntelotse ist auf diesem Gerät installiert.',
       ios: 'Auf iPhone und iPad: Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“.',
       browser: 'Wenn dein Browser Apps installieren kann, findest du das in seinem Menü, z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+      checkUpdate: 'Nach Updates suchen',
+      upToDate: 'Du hast die neueste Version.',
+      updating: 'Eine neue Version wurde gefunden. Die App lädt gleich neu.',
+      checkFailed: 'Die Prüfung hat nicht geklappt. Bist du online?',
+      updateHint: 'Neue Versionen kommen von selbst, wenn du die App öffnest oder neu lädst.',
     },
     privacy: {
       title: 'Datenschutz',

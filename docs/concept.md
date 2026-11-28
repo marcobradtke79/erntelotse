@@ -310,7 +310,7 @@ One Leaflet map component (`js/components/map/GardenMap.js`) serves the map view
 ### 7.6 PWA and offline
 
 - Web app manifest for installation on phone and desktop.
-- The service worker precaches the app shell (HTML, CSS, JS, vendor files, icons) under a versioned cache name; a new version is announced in the app and activated on reload.
+- The service worker precaches the app shell (HTML, CSS, JS, vendor files, icons) under a versioned cache name; a new version is taken over by itself while the page is untouched (opening or reloading the app is enough, the page reloads once), and announced with an "Update" notice once the user is working, so nothing is interrupted; pending changes are saved first. The app looks for a new version on load, when the tab becomes visible again, hourly, and on "Check for updates" in the settings.
 - OpenStreetMap's tile usage policy does not permit offline use of `tile.openstreetmap.org` (no prefetching, no "save for offline"); re-visits served from the browser's normal HTTP cache are allowed. The service worker therefore does not store these tiles. Offline, the map view falls back to the grid, which shows the whole garden.
 - Everything except the street map, place search and weather works offline.
 - Implementation: `sw.js` holds the list of app files and a version that is a hash of their contents, both written by `node tools/precache.mjs` (no build step; the result is committed). Same-origin requests are answered from the cache (navigations with `index.html`); requests to other hosts are not touched. A new worker waits until the user chooses "Update" in the notice, then every open tab reloads. On a local development server the worker is only registered with `?sw` in the address.

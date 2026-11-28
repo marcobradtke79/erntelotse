@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { LANGUAGES } from '../i18n/languages.js';
 import { settings, setLanguage, setUnits, setTheme, setWeather } from '../stores/settings.js';
-import { pwa, promptInstall } from '../services/pwa.js';
+import { pwa, promptInstall, checkForUpdate } from '../services/pwa.js';
 import { gardens, clearAllData } from '../stores/gardens.js';
 import { showToast, showError } from '../stores/toast.js';
 import { formatArea, formatBytes, formatLength, formatTemperature, formatWeight, UNIT_SYSTEMS } from '../logic/units.js';
@@ -49,6 +49,13 @@ export default {
       }
     }
 
+    // 'checking' | 'current' | 'updated' | 'failed' | null
+    const updateState = ref(null);
+    async function checkUpdate() {
+      updateState.value = 'checking';
+      updateState.value = await checkForUpdate();
+    }
+
     const deleteAllOpen = ref(false);
 
     function confirmDeleteAll() {
@@ -60,7 +67,7 @@ export default {
 
     return {
       t, locale, settings, gardens, LANGUAGES, UNIT_SYSTEMS, THEMES,
-      setLanguage, setUnits, setTheme, setWeather, unitExample, pwa, promptInstall,
+      setLanguage, setUnits, setTheme, setWeather, unitExample, pwa, promptInstall, updateState, checkUpdate,
       usedBytes, usagePercent, formatBytes, ESTIMATED_CAPACITY_BYTES,
       exportBackup, deleteAllOpen, confirmDeleteAll,
     };
@@ -147,6 +154,20 @@ export default {
               </button>
             </div>
             <p v-else class="field-hint">{{ pwa.ios ? t('settings.install.ios') : t('settings.install.browser') }}</p>
+          </template>
+          <template v-if="pwa.updatable">
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" :disabled="updateState === 'checking'" @click="checkUpdate">
+                <AppIcon name="refresh" />
+                <span>{{ t('settings.install.checkUpdate') }}</span>
+              </button>
+            </div>
+            <p class="field-hint" role="status">
+              <template v-if="updateState === 'current'">{{ t('settings.install.upToDate') }}</template>
+              <template v-else-if="updateState === 'updated'">{{ t('settings.install.updating') }}</template>
+              <template v-else-if="updateState === 'failed'">{{ t('settings.install.checkFailed') }}</template>
+              <template v-else>{{ t('settings.install.updateHint') }}</template>
+            </p>
           </template>
         </section>
 
