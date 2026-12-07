@@ -282,6 +282,8 @@ export default {
       week: 'In the garden this week',
       year: 'In the garden in {year}',
       empty: 'Nothing is planted at this time.',
+      next: 'Planned next',
+      from: 'from {date}',
     },
     hints: {
       noBeds: {
@@ -476,6 +478,9 @@ export default {
     inYear: 'In the bed in {year}',
     empty: 'Nothing planted at this time. Choose “Add planting” to give an area of the bed to a plant.',
     emptyReadOnly: 'Nothing was planted at this time.',
+    nothingThisWeek: 'Nothing is in the bed this week.',
+    next: 'Next: {plants} from {date}',
+    showWeek: 'Show that week',
     tools: {
       area: 'Area',
       plant: 'Single plants',

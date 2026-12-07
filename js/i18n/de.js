@@ -282,6 +282,8 @@ export default {
       week: 'In dieser Woche im Garten',
       year: 'Im Garten {year}',
       empty: 'Zu dieser Zeit ist nichts gepflanzt.',
+      next: 'Als Nächstes geplant',
+      from: 'ab {date}',
     },
     hints: {
       noBeds: {
@@ -476,6 +478,9 @@ export default {
     inYear: 'Im Beet {year}',
     empty: 'Zu dieser Zeit ist nichts gepflanzt. Wähle „Pflanzung hinzufügen“, um einer Fläche des Beets eine Pflanze zuzuordnen.',
     emptyReadOnly: 'Zu dieser Zeit war nichts gepflanzt.',
+    nothingThisWeek: 'In dieser Woche ist nichts im Beet.',
+    next: 'Als Nächstes: {plants} ab {date}',
+    showWeek: 'Zu dieser Woche wechseln',
     tools: {
       area: 'Fläche',
       plant: 'Einzelpflanzen',

@@ -78,6 +78,26 @@ export function visiblePlantings(plantings, { year, day, days = 1 }) {
   return plantings.filter((planting) => isActiveBetween(planting, day, last));
 }
 
+/** Plantings that start within this many days of the next one belong to the same group */
+export const UPCOMING_GROUP_DAYS = 27;
+
+/**
+ * What comes next when nothing is in the ground in the shown span: the plantings that
+ * start soonest after it, with those starting within UPCOMING_GROUP_DAYS of the first.
+ * Returns { from, plantings } or null (something is in the ground, whole-year view, or
+ * nothing ahead). Pre-cultivation does not count as being in the ground.
+ */
+export function upcomingPlantings(plantings, { day, days = 1 }) {
+  if (!day) return null;
+  const last = addDays(day, days - 1);
+  if (plantings.some((planting) => isActiveBetween(planting, day, last))) return null;
+  const ahead = plantings.filter((planting) => planting.start > last).sort((a, b) => a.start.localeCompare(b.start));
+  if (!ahead.length) return null;
+  const from = ahead[0].start;
+  const until = addDays(from, UPCOMING_GROUP_DAYS);
+  return { from, plantings: ahead.filter((planting) => planting.start <= until) };
+}
+
 /** How many plantings are in the ground in each week; `mondays` are the weeks' first days. */
 export function weekCounts(plantings, mondays) {
   return mondays.map((monday) => {

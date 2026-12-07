@@ -232,7 +232,15 @@ export default {
       if (tool.value && tool.value.type !== 'measure') tool.value = null;
     }
 
+    /** Moves the timeline to the week a planting goes into the bed */
+    function showWeekOf(start) {
+      setWeek(start);
+    }
+
     function onSelect(id) {
+      // A planting that is not in the bed in the shown week (a preview): show its week first
+      const planting = id ? garden.value.plantings.find((item) => item.id === id) : null;
+      if (planting && period.day && !visiblePlantings([planting], period).length) showWeekOf(planting.start);
       if (id !== selectedId.value) {
         editMode.value = 'shape';
         advanced.value = false;
@@ -282,7 +290,7 @@ export default {
         ganttOpen.value = false;
         openAdd();
       }, changeDrawing, propose, onAdd, isLocked,
-      pick, setAreaShape, onCreate, onChange, onDrawEnd, onSelect, remove, copyToNextYear, undo, redo, setYear, unlockYear,
+      pick, setAreaShape, onCreate, onChange, onDrawEnd, onSelect, showWeekOf, remove, copyToNextYear, undo, redo, setYear, unlockYear,
       activeTool: computed(() => tool.value?.type ?? null),
       onUpdate: (fields) => updatePlanting(selectedId.value, fields),
       onInvalid: () => showError('map.errors.invalidShape'),
@@ -412,6 +420,7 @@ export default {
             :badges="badges"
             @select="onSelect"
             @year="setYear"
+            @week="showWeekOf"
             @copy="copyToNextYear"
             @add="openAdd()"
           />

@@ -282,6 +282,8 @@ export default {
       week: 'Au jardin cette semaine',
       year: 'Au jardin en {year}',
       empty: 'Rien n’est planté à ce moment-là.',
+      next: 'Prévu ensuite',
+      from: 'à partir du {date}',
     },
     hints: {
       noBeds: {
@@ -476,6 +478,9 @@ export default {
     inYear: 'En place en {year}',
     empty: 'Rien n’est planté à ce moment-là. Choisis « Ajouter une culture » pour attribuer une surface de la plate-bande à une plante.',
     emptyReadOnly: 'Rien n’était planté à ce moment-là.',
+    nothingThisWeek: 'Rien dans la plate-bande cette semaine.',
+    next: 'Ensuite : {plants} à partir du {date}',
+    showWeek: 'Afficher cette semaine-là',
     tools: {
       area: 'Surface',
       plant: 'Plants isolés',

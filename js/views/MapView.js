@@ -8,7 +8,7 @@ import {
 } from '../stores/gardens.js';
 import { settings } from '../stores/settings.js';
 import { network } from '../stores/network.js';
-import { period } from '../stores/period.js';
+import { period, setWeek } from '../stores/period.js';
 import { showToast, showError } from '../stores/toast.js';
 import { ELEMENT_TYPES, createElement, createElementAt, elementsBounds } from '../logic/elements.js';
 import { metresPerDegree } from '../logic/geometry.js';
@@ -312,7 +312,9 @@ export default {
       pick('parcel');
     }
 
-    function openBed(id) {
+    /** Opens a bed; with `start` on the week in which its next plants go in */
+    function openBed(id, start = null) {
+      if (start) setWeek(start);
       router.push(`/map/bed/${id}`);
     }
 

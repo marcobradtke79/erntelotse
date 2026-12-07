@@ -1296,3 +1296,28 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
+
+/* Bed panel: nothing in the bed this week, what comes next */
+.bed-next {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-large);
+  background: var(--color-accent-soft);
+}
+
+.bed-next p {
+  margin: 0;
+}
+
+/* Garden panel: what is planned next in beds that are empty in the shown week */
+.shown-plants h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+.shown-next .plant-icon {
+  opacity: 0.6;
+}

@@ -282,6 +282,8 @@ export default {
       week: 'No jardim nesta semana',
       year: 'No jardim em {year}',
       empty: 'Nada plantado neste período.',
+      next: 'Planeado a seguir',
+      from: 'a partir de {date}',
     },
     hints: {
       noBeds: {
@@ -476,6 +478,9 @@ export default {
     inYear: 'No canteiro em {year}',
     empty: 'Nada plantado neste período. Escolha “Adicionar cultura” para atribuir uma área do canteiro a uma planta.',
     emptyReadOnly: 'Não havia nada plantado neste período.',
+    nothingThisWeek: 'Não há nada no canteiro nesta semana.',
+    next: 'A seguir: {plants} a partir de {date}',
+    showWeek: 'Mostrar essa semana',
     tools: {
       area: 'Área',
       plant: 'Plantas individuais',

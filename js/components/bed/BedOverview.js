@@ -4,7 +4,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { plantById as getPlant } from '../../stores/catalog.js';
-import { visiblePlantings, plantingsOfBed, historyByYear, plantingStatus, plantCount, canCopyForward, touchesYear, isRaisedBetween } from '../../logic/plantings.js';
+import { visiblePlantings, upcomingPlantings, plantingsOfBed, historyByYear, plantingStatus, plantCount, canCopyForward, touchesYear, isRaisedBetween } from '../../logic/plantings.js';
 import { todayIso, yearOf, addDays } from '../../logic/dates.js';
 import AppIcon from '../AppIcon.js';
 import PlantIcon from '../PlantIcon.js';
@@ -23,7 +23,7 @@ export default {
     /** plantingId → ['good' | 'bad' | 'rotation'] */
     badges: { type: Object, default: () => ({}) },
   },
-  emits: ['select', 'year', 'copy', 'add'],
+  emits: ['select', 'year', 'week', 'copy', 'add'],
   setup(props, { emit }) {
     const { t, locale } = useI18n();
     const today = todayIso();
@@ -34,6 +34,23 @@ export default {
       ? own.value.filter((planting) => isRaisedBetween(planting, props.period.day, addDays(props.period.day, (props.period.days ?? 1) - 1)))
         .sort((a, b) => a.start.localeCompare(b.start))
       : []));
+    /** Nothing in the bed in the shown week: what goes in next, as "Aubergines × 4, Cucumbers" from a date */
+    const next = computed(() => {
+      const found = shown.value.length ? null : upcomingPlantings(own.value, props.period);
+      if (!found) return null;
+      const groups = new Map();
+      for (const planting of found.plantings) {
+        const group = groups.get(planting.plantId) ?? { name: plantName(planting.plantId, t), plants: 0 };
+        if (planting.shape.kind === 'point') group.plants += 1;
+        groups.set(planting.plantId, group);
+      }
+      const format = new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      return {
+        from: found.from,
+        plants: [...groups.values()].map((group) => (group.plants > 1 ? `${group.name} × ${group.plants}` : group.name)).join(', '),
+        date: format.format(new Date(`${found.from}T00:00:00Z`)),
+      };
+    });
     const pre = (planting) => preText(planting, locale.value, t);
     const heading = computed(() => (props.period.day ? t('bed.inWeek') : t('bed.inYear', { year: props.period.year })));
 
@@ -60,7 +77,7 @@ export default {
 
     const badgeIcons = { good: 'check', bad: 'close', rotation: 'alert' };
 
-    return { t, badgeIcons, own, shown, raised, pre, heading, copyable, chosen, perennials, history, name, color, when, status, count, plantNames, copy };
+    return { t, badgeIcons, own, shown, next, raised, pre, heading, copyable, chosen, perennials, history, name, color, when, status, count, plantNames, copy };
   },
   template: `
     <section class="bed-overview">
@@ -70,7 +87,15 @@ export default {
       </button>
       <BedTimeline :plantings="own" :year="period.year" :day="period.day" :days="period.days" @select="$emit('select', $event)" />
       <h3>{{ heading }}</h3>
-      <p v-if="shown.length === 0" class="muted small">{{ readOnly ? t('bed.emptyReadOnly') : t('bed.empty') }}</p>
+      <div v-if="next" class="bed-next">
+        <p>{{ t('bed.nothingThisWeek') }}</p>
+        <p><strong>{{ t('bed.next', { plants: next.plants, date: next.date }) }}</strong></p>
+        <button type="button" class="btn btn-secondary" @click="$emit('week', next.from)">
+          <AppIcon name="arrow-right" />
+          <span>{{ t('bed.showWeek') }}</span>
+        </button>
+      </div>
+      <p v-else-if="shown.length === 0" class="muted small">{{ readOnly ? t('bed.emptyReadOnly') : t('bed.empty') }}</p>
       <ul v-else class="plain-list">
         <li v-for="planting in shown" :key="planting.id">
           <button type="button" class="menu-item planting-row" @click="$emit('select', planting.id)">

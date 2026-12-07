@@ -282,6 +282,8 @@ export default {
       week: 'En el jardín esta semana',
       year: 'En el jardín en {year}',
       empty: 'No hay nada plantado en ese momento.',
+      next: 'Planificado a continuación',
+      from: 'desde el {date}',
     },
     hints: {
       noBeds: {
@@ -476,6 +478,9 @@ export default {
     inYear: 'En el bancal en {year}',
     empty: 'No hay nada plantado en ese momento. Elige «Añadir cultivo» para asignar una superficie del bancal a una planta.',
     emptyReadOnly: 'No había nada plantado en ese momento.',
+    nothingThisWeek: 'No hay nada en el bancal esta semana.',
+    next: 'Después: {plants} a partir del {date}',
+    showWeek: 'Mostrar esa semana',
     tools: {
       area: 'Superficie',
       plant: 'Plantas sueltas',

@@ -1,7 +1,7 @@
 import { describe, test, expect } from './harness.js';
 import {
   createPlanting, defaultEnd, isActiveOn, touchesYear, plantingStatus, visiblePlantings, historyByYear,
-  estimateCount, plantCount, copyForward, canCopyForward, fitShapeToBed, moveShape, validatePlanting, yearsOf, timelineBars, periodError, weekCounts, isRaisedBetween, proposedPreStart, plantUse, occupiedArea, freeArea,
+  estimateCount, plantCount, copyForward, canCopyForward, fitShapeToBed, moveShape, validatePlanting, yearsOf, timelineBars, periodError, weekCounts, isRaisedBetween, proposedPreStart, plantUse, occupiedArea, freeArea, upcomingPlantings,
 } from '../js/logic/plantings.js';
 import { rectangle, polygonArea } from '../js/logic/geometry.js';
 import { getPlant, PLANTS, isKnownPlant } from '../js/data/plants.js';
@@ -305,5 +305,31 @@ describe('free space of a bed in a period', () => {
     const single = plant({ shape: { kind: 'point', at: [1, 1] } });
     expect(freeArea(4.8, [single, single], season, () => ({ row: 0.5, plant: 0.5 }))).toBe(4.3);
     expect(freeArea(4.8, [single], season)).toBe(4.8);
+  });
+});
+
+describe('what comes next in an empty bed', () => {
+  const week = { year: 2026, day: '2026-11-23', days: 7 };
+  const may = plant({ start: '2027-05-24', end: '2027-10-11', preStart: '2027-02-08' });
+  const june = plant({ start: '2027-06-10', end: '2027-09-01' });
+  const august = plant({ start: '2027-08-02', end: '2027-10-01' });
+  test('the next plantings, with those starting within four weeks', () => {
+    const next = upcomingPlantings([august, june, may], week);
+    expect(next.from).toBe('2027-05-24');
+    expect(next.plantings.map((planting) => planting.id)).toEqual([may.id, june.id]);
+  });
+  test('nothing while something is in the ground', () => {
+    const onions = plant({ start: '2026-10-01', end: '2027-08-09' });
+    expect(upcomingPlantings([onions, may], week)).toBeNull();
+    expect(upcomingPlantings([plant({ start: '2026-11-29', end: '2026-12-31' }), may], week)).toBeNull();
+  });
+  test('pre-cultivation in the shown week does not count as being in the bed', () => {
+    const next = upcomingPlantings([may], { year: 2027, day: '2027-03-01', days: 7 });
+    expect(next.from).toBe('2027-05-24');
+  });
+  test('nothing in whole-year view, for past plantings, or without plantings', () => {
+    expect(upcomingPlantings([may], { year: 2027, day: null })).toBeNull();
+    expect(upcomingPlantings([plant({ start: '2025-04-01', end: '2025-08-01' })], week)).toBeNull();
+    expect(upcomingPlantings([], week)).toBeNull();
   });
 });

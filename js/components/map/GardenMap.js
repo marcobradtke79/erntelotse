@@ -18,7 +18,7 @@ import {
   rotate, topEdge, rotationHandle, angleBetween, edgeAngle, snapAngle,
 } from '../../logic/geometry.js';
 import { ELEMENT_TYPES, DRAW_ORDER, normaliseGeometry, isUsablePolygon, elementsBounds, measure } from '../../logic/elements.js';
-import { visiblePlantings, normaliseShape } from '../../logic/plantings.js';
+import { visiblePlantings, upcomingPlantings, plantingsOfBed, normaliseShape } from '../../logic/plantings.js';
 import { plantById as getPlant, plantLabel } from '../../stores/catalog.js';
 import { isKnownPlant } from '../../data/plants.js';
 import { formatArea, formatLength } from '../../logic/units.js';
@@ -177,9 +177,15 @@ export default {
           focused: element.id === focus,
         });
       }
-      const plantings = visiblePlantings(props.garden.plantings, props.period)
+      // A bed with nothing in the ground in the shown week: what comes next is drawn as a preview
+      // (bed mode: for that bed; garden map: for every bed)
+      const beds = focus ? [focus] : elements.filter((element) => element.type === 'bed').map((element) => element.id);
+      const upcoming = beds.flatMap((id) => upcomingPlantings(plantingsOfBed(props.garden.plantings, id), props.period)?.plantings ?? []);
+      const previews = new Set(upcoming.map((planting) => planting.id));
+      const plantings = [...visiblePlantings(props.garden.plantings, props.period), ...upcoming]
         .sort((a, b) => (a.shape.kind === b.shape.kind ? a.start.localeCompare(b.start) : a.shape.kind === 'point' ? 1 : -1));
       for (const planting of plantings) {
+        const ghost = previews.has(planting.id);
         const plant = getPlant(planting.plantId);
         const own = Boolean(focus) && planting.bedId === focus;
         items.push({
@@ -188,17 +194,19 @@ export default {
           type: 'planting',
           plantId: planting.plantId,
           color: plant.color,
-          name: own && planting.shape.kind === 'polygon' ? plantLabel(plant, t) : '',
+          name: own && !ghost && planting.shape.kind === 'polygon' ? plantLabel(plant, t) : '',
           // Bed editor: icon and name (single plants: icon only). Garden map: areas show
           // their plant's icon below the bed's name, so the week's plants can be told apart
           icon: own || (!focus && planting.shape.kind === 'polygon'),
           labelBelow: !focus,
-          badges: own ? props.badges[planting.id] ?? [] : [],
+          badges: own && !ghost ? props.badges[planting.id] ?? [] : [],
           geometry: planting.shape.kind === 'point'
             ? { kind: 'point', at: planting.shape.at, radius: Math.max(MIN_PLANT_RADIUS, plant.spacing.plant / 2) }
             : planting.shape,
+          // A preview can be clicked (the parent then shows its week) but not changed
+          ghost,
           selectable: own,
-          editable: own && !props.readOnly,
+          editable: own && !ghost && !props.readOnly,
           dimmed: Boolean(focus) && !own,
           focused: false,
         });
@@ -207,7 +215,7 @@ export default {
     }
 
     const keyOf = (item) => JSON.stringify([
-      item.source, item.type, item.plantId, item.color, item.name, item.icon, item.badges, item.geometry, item.selectable, item.editable, item.dimmed, item.focused,
+      item.source, item.type, item.plantId, item.color, item.name, item.icon, item.badges, item.geometry, item.selectable, item.editable, item.dimmed, item.focused, item.ghost,
     ]);
 
     // --- Layers --------------------------------------------------------------
@@ -220,6 +228,7 @@ export default {
       let style = item.source === 'planting' ? plantingStyle(item.color, item.geometry.kind) : elementStyle(item.type);
       if (item.geometry.kind === 'line') style.weight = lineWeight(item.geometry.width);
       if (item.focused) style = { ...style, weight: 3 };
+      if (item.ghost) style = { ...style, dashArray: '5 5', weight: 2, fillOpacity: (style.fillOpacity ?? 1) * 0.3 };
       if (item.dimmed) style = { ...style, opacity: (style.opacity ?? 1) * 0.35, fillOpacity: (style.fillOpacity ?? 1) * 0.35 };
       if (item.id === props.selectedId && item.selectable) {
         style = { ...style, ...selectedStyle(), weight: Math.max(style.weight ?? 2, 3) };
@@ -271,7 +280,7 @@ export default {
           className: item.source === 'planting' ? 'map-name-label is-planting' : 'map-name-label',
           interactive: false,
           offset: item.labelBelow ? [0, 18] : [0, 0],
-          opacity: item.dimmed ? 0.4 : 0.95,
+          opacity: item.dimmed ? 0.4 : item.ghost ? 0.55 : 0.95,
         });
       }
       return layer;
